@@ -1,0 +1,5 @@
+{
+  "name": "MVML · 六视图环境自测",
+  "command": "python3 -u train.py --device cpu",
+  "notes": "仅使用合成数据。默认 CPU，在需要验证 GPU 时可将命令末尾 cpu 改为 cuda:0。检查 MAT、HDF5、PyTorch 前向与反向传播、评估和绘图，保存 loss.png 及 metrics.json。"
+}

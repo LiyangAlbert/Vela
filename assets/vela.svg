@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128">
+<title>Vela</title>
+<defs>
+<linearGradient id="breeze-day" gradientUnits="userSpaceOnUse" x1="55" y1="16" x2="52" y2="90"><stop offset="0" stop-color="#9fc9fa"/><stop offset="0.5" stop-color="#669df1"/><stop offset="1" stop-color="#4a78e0"/></linearGradient>
+<linearGradient id="breeze-fold" gradientUnits="userSpaceOnUse" x1="110" y1="8" x2="29" y2="104"><stop offset="0" stop-color="#7da6fa"/><stop offset="0.5" stop-color="#517cdd"/><stop offset="1" stop-color="#335bc1"/></linearGradient>
+</defs>
+<path fill="url(#breeze-day)" d="M117 11C92 30 68 17 44 25C15 34 6 62 15 87C30 60 72 62 93 46L100 46Q118 26 117 11Z"/>
+<path fill="url(#breeze-fold)" d="M117 11C113 24 105 37 93 46C67 74 24 74 7 110C5 114 9 116 11 113Q16 104 23 97Q32 101 40 102C89 111 120 68 117 11Z"/>
+</svg>

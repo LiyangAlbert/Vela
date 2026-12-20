@@ -1,0 +1,6 @@
+torch>=2.1
+numpy
+scipy
+h5py
+scikit-learn
+matplotlib>=3.6

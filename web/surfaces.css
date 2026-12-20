@@ -1,0 +1,234 @@
+/* One light source for raised surfaces, from the sidebar to dialogs. */
+:root {
+  --shadow: 0 5px 22px -7px #17284510, 0 2px 5px -1px #18254106;
+  --key: 0 2px 6px #132b4a0d, 0 1px 2px #1325440e, inset 0 1px 2px #fff9;
+  --modal-shadow: 0 25px 85px -23px #08183038, 0 4px 14px -3px #10203c12;
+}
+:root[data-theme=dark] {
+  --shadow: 0 6px 24px -10px #0003, 0 2px 6px #0001;
+  --key: 0 3px 7px #0002, 0 1px 1px #0002, inset 0 1px 1px #ffffff12;
+  --modal-shadow: 0 25px 85px -23px #0007, 0 4px 14px -3px #0003;
+}
+.btn.dark, .btn.dark:hover:not(:disabled) {
+  box-shadow: inset 0 1px 2px #ffffff26, 0 2px 4px #121e321a, 0 4px 11px -3px #141e3218;
+}
+
+/* Keep the link legible without a separate dot or permanent pulse. */
+#statusHint::before, .servermark::after, .servermark.live::after {
+  content: none;
+  display: none;
+}
+#statusHint {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--dim);
+}
+.link-mark { display: inline-block; vertical-align: middle; color: var(--dim) }
+.link-mark.online, #statusHint:has(.link-mark.online) { color: var(--green) }
+.link-mark.error, #statusHint:has(.link-mark.error) { color: var(--amber) }
+.servermark .link-mark { display: block }
+@media (prefers-reduced-motion: no-preference) {
+  .link-bridge { animation: link-join .32s var(--ease); transform-origin: 12px 12px }
+}
+@keyframes link-join { from { opacity: .35; transform: scaleX(.26) } }
+@media (max-width: 415px) {
+  #statusHint { gap: 0; font-size: 0 }
+}
+
+/* A matte sheet rests over the blurred workspace. Keep the action area
+   visually continuous with the sheet, even when the body scrolls. */
+.veil {
+  background: #1c2b442e;
+  backdrop-filter: blur(10px) saturate(108%);
+}
+[data-theme=dark] .veil { background: #07090f66 }
+.veil + .veil { background: #18253a1f; backdrop-filter: blur(3px) }
+.dialog {
+  --sheet-pad: clamp(17px, 4.2vw, 26px);
+  background: var(--glass);
+  box-shadow: var(--modal-shadow);
+  border-radius: 23px;
+}
+.dialog > .dhead, .dialog > .dbody, .dialog > footer {
+  padding-inline: var(--sheet-pad);
+}
+.dialog > .dhead { gap: 14px }
+.dialog > .dhead h2 { line-height: 1.45; min-width: 0 }
+.dialog > .dhead > .btn.icon {
+  color: var(--dim);
+  flex: none;
+  background: var(--soft);
+  border-radius: 50%;
+  height: 29px;
+  width: 29px;
+}
+.dialog > .dhead > .btn.icon:hover {
+  color: var(--ink);
+  background: var(--soft-strong);
+}
+.dialog > .dbody {
+  min-height: 0;
+  padding-top: 4px;
+  scroll-padding-block: 10px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--soft-strong) transparent;
+}
+.dialog > footer {
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--panel) 76%, transparent));
+  gap: 10px;
+  padding-top: 11px;
+  padding-bottom: 20px;
+}
+.dialog > footer .btn:not(.sm) { border-radius: 11px }
+.dialog label:not(.check) { color: var(--label) }
+.dialog :where(label, .dbody) > :is(input:not([type=checkbox],[type=radio],[type=range]), textarea, select) {
+  border-radius: 11px;
+  transition: background-color .16s, box-shadow .16s;
+}
+.dialog :is(input:not([type=checkbox],[type=radio],[type=range]), textarea, select):focus {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 17%, transparent) !important;
+}
+@media (max-height: 720px), (max-width: 620px) {
+  .dialog > footer { padding-block: 11px }
+  .dialog > .dhead { padding-block: 14px 11px }
+  .dialog > .dbody { padding-bottom: 14px }
+  .dialog, .dialog.connection { border-radius: 19px }
+}
+@media (forced-colors: active) {
+  .dialog { outline: 1px solid CanvasText }
+  .dialog :focus-visible { outline: 2px solid Highlight; outline-offset: 1px }
+}
+
+/* Switches change a preference. Checkmarks select items in a set. */
+:root {
+  --toggle-track:#b3bcc8;
+  --toggle-on:#21896c;
+  --control-light:linear-gradient(180deg,#ffffff32,transparent 72%);
+  --toggle-depth:inset 0 1px 2px #0b203327,0 1px 1px #ffffff40;
+}
+:root[data-theme=dark] {
+  --toggle-track:#616b7c;
+  --toggle-on:#269a7a;
+  --control-light:linear-gradient(180deg,#ffffff19,transparent);
+  --toggle-depth:inset 0 1px 2px #0004,0 1px 1px #ffffff0c;
+}
+.dialog label.toggle-row {
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  justify-content:space-between;
+  cursor:pointer;
+  min-height:40px;
+  gap:14px;
+  color:var(--ink);
+  user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.toggle-row input[role=switch] {
+  appearance:none;
+  -webkit-appearance:none;
+  display:grid;
+  align-items:center;
+  cursor:pointer;
+  flex:none;
+  width:36px;
+  height:22px;
+  padding:2px;
+  margin:0;
+  border:0;
+  border-radius:999px;
+  background:var(--control-light) var(--toggle-track);
+  box-shadow:var(--toggle-depth);
+}
+.toggle-row input[role=switch]::before {
+  content:"";
+  display:block;
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  background:linear-gradient(166deg,#fff 45%,#f5f7fa);
+  box-shadow:0 1px 2px #142b4740,0 2px 5px -1px #10274622,inset 0 1px 1px #fff;
+}
+.toggle-row input[role=switch]:checked {background-color:var(--toggle-on)}
+.toggle-row input[role=switch]:checked::before {transform:translateX(14px)}
+.toggle-row input[role=switch]:focus {box-shadow:var(--toggle-depth)!important;outline:none}
+.toggle-row input[role=switch]:focus-visible,
+body input[type=checkbox]:not([role=switch]):focus-visible {
+  outline:2px solid var(--accent);
+  outline-offset:3px;
+}
+.toggle-row:active input[role=switch]::before {scale:.92}
+.toggle-row input[role=switch]:disabled {opacity:.58;cursor:default}
+#poll {margin-right:3px}
+@media (prefers-reduced-motion: no-preference) {
+  .toggle-row input[role=switch] {transition:background-color .2s,filter .15s}
+  .toggle-row input[role=switch]::before {
+    transition:transform .23s cubic-bezier(.23,.83,.3,1.05),scale .13s;
+  }
+  .toggle-row:hover input[role=switch] {filter:brightness(1.035)}
+}
+@media (forced-colors: none) {
+  body input[type=checkbox]:not([role=switch]) {
+    appearance:none;
+    -webkit-appearance:none;
+    display:inline-grid;
+    place-items:center;
+    vertical-align:middle;
+    flex:none;
+    border:0;
+    padding:0;
+    width:16px;
+    height:16px;
+    border-radius:5px;
+    cursor:pointer;
+    color:var(--solid-ink);
+    background:var(--soft);
+    box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--label) 32%,transparent);
+  }
+  body input[type=checkbox]:not([role=switch]):checked {background:var(--solid);box-shadow:var(--shadow)}
+  body input[type=checkbox]:not([role=switch]):checked::before {
+    content:"";width:7px;height:3.5px;
+    border:solid currentColor;border-width:0 0 1.7px 1.7px;
+    transform:translateY(-1px) rotate(-45deg);
+  }
+  body input[type=checkbox]:disabled {opacity:.45;cursor:default}
+}
+@media (forced-colors: active) {
+  .toggle-row input[role=switch],.toggle-row input[role=switch]:focus {forced-color-adjust:none;background:Canvas;outline:1px solid ButtonText}
+  .toggle-row input[role=switch]::before {background:ButtonText}
+  .toggle-row input[role=switch]:checked {background:Highlight}
+  .toggle-row input[role=switch]:checked::before {background:HighlightText}
+  .toggle-row input[role=switch]:focus-visible {outline:2px solid Highlight;outline-offset:3px}
+}
+
+/* Status belongs to the active connection. Neutral icons elsewhere inherit
+   the surrounding text, so no status colour is implied for saved hosts. */
+:root {--host-ink:#455266;--host-accent:#466aab;--glyph-blue:#4067b5;--branch-tip:#4075d6}
+:root[data-theme=dark] {--host-ink:#cbd4df;--host-accent:#99b7ed;--glyph-blue:#9fbeff;--branch-tip:#8ab8ff}
+#server-paint {position:absolute;width:0;height:0;pointer-events:none}
+:root[data-theme=dark] .server-shape .cloud {fill:url(#vela-cloud-face-dark) none}
+.servermark {display:grid;place-items:center;flex:none}
+:is(.servermark,.manage-hosts,.ssh-logo,.host-symbol,.emptyico) .server-shape {color:var(--host-ink);stroke:currentColor}
+:is(.servermark,.manage-hosts,.ssh-logo,.host-symbol,.emptyico) .server-shape .prompt {color:var(--host-accent)}
+.servermark[data-state=online] .server-shape .prompt,
+.host-list .current:has(.here .online) .host-symbol .server-shape .prompt {color:var(--green)}
+.servermark[data-state=error] .server-shape .prompt,
+.host-list .current:has(.here .error) .host-symbol .server-shape .prompt {color:var(--amber)}
+.nav.active .branch-shape .tip,.nav:hover .branch-shape .tip,
+.vg .emptyico .branch-shape .tip,.pick:hover .branch-shape .tip {color:var(--branch-tip)}
+.emptyico:has(.server-shape) {width:48px;height:48px;background:none;box-shadow:none;border:0}
+.emptyico:has(.branch-shape) {
+  width:48px;height:48px;border-radius:15px;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--surface) 61%,var(--mist)),var(--mist));
+  color:var(--glyph-blue);
+}
+.emptyico:has(.branch-shape) {color:color-mix(in srgb,var(--ink) 76%,var(--glyph-blue))}
+.emptyico:has(:is(.branch-shape,.server-shape)) svg {width:27px;height:27px}
+@media (forced-colors:active) {
+  .server-shape .cloud {stroke:ButtonText!important;fill:none!important}
+  .server-shape,.server-shape .prompt,.branch-shape {color:ButtonText!important}
+  .branch-shape .tip {stroke:ButtonText}
+}

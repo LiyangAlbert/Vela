@@ -1,0 +1,107 @@
+/* The shell is the canvas. Keep controls at its perimeter. */
+.in-focus #rail{display:none}
+.in-focus #workspace{--pad:clamp(16px,2.5vw,46px);border-radius:0;background:var(--bg);box-shadow:none}
+.in-focus #bar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);padding:0 var(--pad);height:68px;gap:12px;background:none;backdrop-filter:none}
+.f-head,.f-pick,.f-end{min-width:0}
+.f-head .f-mark{flex:none;margin-right:4px}
+.f-head .f-pick{font-weight:580;gap:6px;padding:7px;border-radius:9px;color:var(--ink)}
+.f-pick:hover,.f-mark:hover,.f-edge button:hover{background:var(--soft)}
+.f-mark{border-radius:9px}
+.f-slash{opacity:.37}
+.in-focus .f-seg{display:flex;background:var(--soft);padding:4px;border-radius:13px}
+.f-seg button{height:30px;padding:0 16px;border-radius:10px;gap:7px;white-space:nowrap;font-size:13px}
+.f-end{justify-self:end}
+.f-end [data-act=nav]{margin-left:10px}
+.in-focus #view{overflow:hidden;display:flex;flex-direction:column}
+.focus-page{display:flex;flex-direction:column;padding:0 var(--pad);height:100%;min-height:0;min-width:0;color:var(--ink)}
+.f-console{position:relative;flex:1;display:flex;flex-direction:column;min-height:0;border-radius:20px;background:var(--surface);box-shadow:var(--shadow);overflow:hidden}
+.f-line,.f-task,.f-bottom,.f-edge{flex:none}
+.f-line{padding:12px 16px 9px;gap:2px}
+.f-line .btn,.f-tools .btn,.f-bottom .btn.ghost{font-size:12.5px;gap:7px}
+.f-line [data-act=context]{color:var(--label)}
+.f-task{margin:0 14px 0;padding:7px 9px 7px 13px;border-radius:12px;background:color-mix(in srgb,var(--dim) 6%,transparent)}
+.f-tools{gap:0}
+.f-tools [data-act=stopJob]:hover{color:var(--red)}
+.f-task .status{height:23px;border-radius:7px}
+.f-jobname{font-size:13px;font-weight:600}
+.f-time{white-space:nowrap;color:var(--dim)}
+.f-scroll{flex:1;min-height:0;overflow:auto;padding:0 clamp(18px,2.1vw,34px) 19px;overscroll-behavior:contain;outline-offset:-3px}
+.f-script{margin:19px 0 14px}
+.f-script>div,.f-input{display:flex;align-items:flex-start;gap:12px}
+.f-script span,.f-input span{font:700 16px/24px var(--mono);color:var(--accent)}
+#focusSource{display:block;margin-bottom:6px;color:var(--dim);font:12px/1.5 var(--mono);overflow-wrap:anywhere}
+#focusLog,#focusShownCmd,#focusInput{white-space:pre-wrap;word-break:normal;overflow-wrap:anywhere;tab-size:4;font:14px/1.6 "Cascadia Mono",var(--mono);color:var(--ink);font-variant-ligatures:none}
+#focusShownCmd{font-weight:600;min-width:0}
+#focusLog{color:var(--label)}
+.f-console .f-tail{position:absolute;bottom:16px;right:24px;box-shadow:var(--key),0 5px 24px #121d3714}
+#focusEmpty{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;padding-bottom:min(35px,5vh);gap:12px;text-align:center;min-height:0;overflow:auto}
+#focusEmpty p{color:var(--dim);font-size:13px;line-height:1.8}
+#focusError:not(:empty),#focusStale:not(:empty){margin:6px 22px 8px;font-size:12px;color:var(--amber);white-space:nowrap;text-overflow:ellipsis;overflow:hidden;flex:none}
+.f-editor{margin:14px 0 0;border-radius:19px;background:var(--surface);box-shadow:var(--shadow);padding:15px 15px 11px;transition:box-shadow .2s}
+.f-editor:focus-within{box-shadow:0 6px 24px -9px #1d57a11c,0 2px 6px -2px #0e306611,0 0 0 2px color-mix(in srgb,var(--accent) 8%,transparent)}
+.f-input{padding:0 10px}
+#focusInput,#focusInput:focus{background:none;border:0;box-shadow:none!important;outline:none;resize:none;min-height:26px;max-height:min(29vh,282px);width:100%;padding:0;border-radius:0;font-size:15px}
+.f-bottom{margin-top:10px;gap:3px}
+.f-hint,.f-shortcut,.f-tty-note,.f-edge{color:var(--dim);font-size:12px}
+.f-hint{margin-left:10px}
+.f-shortcut{margin-right:10px;font:12px var(--mono)}
+.f-bottom .btn.dark{border-radius:11px;padding:0 16px}
+.f-bottom .btn.dark:disabled{opacity:.64}
+#focusFence{color:var(--amber);font-size:12px;padding:3px 9px}
+.f-tty-note{display:none}
+.f-edge{min-width:0;height:50px;gap:10px}
+.f-edge button{gap:7px;color:var(--dim);min-width:0;padding:6px 7px;border-radius:8px}
+.f-edge #statusHint{flex:none;margin-right:6px;gap:6px}
+#focusDir{max-width:44%;font:12px var(--mono)}
+#focusEnv{max-width:22%}
+#focusStats{flex:none;gap:25px}
+#focusStats span{display:flex;align-items:center;gap:7px;font-variant-numeric:tabular-nums}
+#focusStats svg{color:var(--accent);opacity:.8}
+#focusStats span:nth-child(2) svg{color:var(--green)}
+#focusStats span:nth-child(3) svg{color:#9282d6}
+#focusStats b{font-weight:560;color:var(--label)}
+.f-history{margin-top:12px}
+.in-focus #tty:not([hidden]){flex:1 1 0;order:2;height:auto!important;min-height:0;box-shadow:var(--shadow);margin:0 var(--pad);--term-menu-height:50vh!important}
+.in-focus #tty :is(.grip,.term-size-slot,[data-act=termGrow]){display:none}
+.in-focus #workspace:has(#tty:not([hidden])) #view{flex:0 0 auto;order:3}
+.in-focus #workspace:has(#tty:not([hidden])) .focus-page{height:auto}
+.in-focus #workspace:has(#tty:not([hidden])) :is(.f-console,.f-editor,#focusDir,#focusEnv){display:none}
+.in-focus #workspace:has(#tty:not([hidden])) .f-tty-note{display:flex;align-items:center;gap:8px;margin:8px 0 0}
+@media(max-width:960px){
+ #focusStats svg,.f-time,.f-end [data-act=search]{display:none}
+ #focusStats{gap:14px}
+ .f-edge{gap:3px}
+ .f-seg button{padding-inline:11px}
+}
+@media(max-width:730px){
+ .in-focus #workspace{--pad:12px}
+ .in-focus #bar{height:58px;gap:5px}
+ .f-head .f-pick:first-of-type,.f-slash,.f-head [data-act=servers],.f-seg svg,.f-hint,.f-shortcut,.f-end [data-act=nav] svg,.f-tty-note [data-act=context],.f-edge #focusEnv>svg,#focusStats span:not(:last-child){display:none}
+ .f-head .f-mark{margin:0}
+ .f-head .f-pick{padding-inline:1px}
+ .f-end [data-act=nav]{margin-left:0}
+ .f-line{padding:8px 6px;gap:0}
+ .f-task{margin:0 6px;padding:5px 6px;gap:4px}
+ .f-editor{margin-top:9px;padding:11px 9px}
+ .f-edge{height:42px}
+ #focusLog,#focusShownCmd,#focusInput{font-size:13px}
+ .f-tools [data-act=stopJob],.f-tools [data-act=feedback]{font-size:0;gap:0;padding-inline:7px}
+}
+@media(max-width:510px){
+ .f-head .f-pick,.f-line .btn:not(.icon) svg,.f-edge #statusHint span,.f-end .appearance-toggle{display:none}
+ .f-seg button,.f-line .btn.sm{padding-inline:7px;font-size:12px}
+ .f-task .status{font-size:11px}
+ .f-edge #statusHint{margin:0}
+ .f-edge button{padding-inline:2px}
+ .f-scroll{padding-inline:13px}
+ .f-tty-note{font-size:11px}
+}
+@media(max-height:550px){
+ .in-focus #bar{height:48px}
+ .f-line{padding-block:4px}
+ .f-editor{margin-top:6px;padding-block:7px}
+ #focusInput{max-height:17vh}
+ .f-bottom{margin-top:2px}
+ .f-edge{height:33px}
+ #focusEmpty img,#focusEmpty p{display:none}
+}

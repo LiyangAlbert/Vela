@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="152" viewBox="0 0 600 152"><title>Vela · 管理服务器和版本管理</title><g transform="translate(0 0)">
+ <linearGradient id="day" x1="0" x2=".4" y1="0" y2="1"><stop stop-color="#f3f7ff"/><stop offset="1" stop-color="#e5edff"/></linearGradient>
+ <rect width="300" height="152" fill="#fafbfd"/>
+ <g transform="translate(84 65)">
+  
+  <g transform="translate(-22 -22) scale(1.833333)"><g fill="none" color="#455266" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><defs><linearGradient id="vela-cloud-face" x1=".27" y1="0" x2=".62" y2="1">
+  <stop stop-color="#fafbfd"/><stop offset="1" stop-color="#e3e8ef"/>
+ </linearGradient></defs><g class="server-shape" fill="none" stroke="currentColor">
+  <path class="cloud" d="M7.22 19.66C3.88 19.66 1.6 17.4 1.6 14.27 1.6 11.52 3.32 9.61 5.54 8.99 5.82 8.91 5.93 8.79 6.03 8.52 7.02 5.89 9.32 4.05 12.47 4.05 15.9 4.05 18.73 6.52 19.14 10.11 19.18 10.43 19.29 10.58 19.61 10.71 21.45 11.47 22.4 13.09 22.4 15.04 22.4 17.67 20.44 19.66 17.54 19.66Z" stroke-width="1.39" fill="url(#vela-cloud-face) none"/>
+  <path class="prompt" color="#466aab" d="M8.22 10.6 10.95 13.12 8.22 15.64M13.38 15.64H16.55" stroke="currentColor" stroke-width="1.7"/>
+ </g></g></g>
+  <text y="61" text-anchor="middle" font-family="Noto Sans CJK SC, Microsoft YaHei UI, sans-serif" font-size="14" font-weight="500" fill="#303948">管理服务器</text></g><g transform="translate(216 65)">
+  <rect x="-34" y="-34" width="68" height="68" rx="21" fill="url(#day)"/>
+  <g transform="translate(-22 -22) scale(1.833333)"><g fill="none" color="#293852" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><g class="branch-shape" fill="none" stroke="currentColor" stroke-width="2">
+  <g class="tip" color="#4075d6" stroke="currentColor">
+   <path class="fork" d="M6 13.1H12.5C15.97 13.1 18 11.25 18 7.95"/>
+   <circle cx="18" cy="5.36" r="2.57"/>
+  </g>
+  <path d="M6 7.94V18.6"/>
+  <circle cx="6" cy="5.36" r="2.57"/>
+  <circle cx="6" cy="18.61" r="3.37" fill="currentColor" stroke="none"/>
+ </g></g></g>
+  <text y="61" text-anchor="middle" font-family="Noto Sans CJK SC, Microsoft YaHei UI, sans-serif" font-size="14" font-weight="500" fill="#303948">版本管理</text></g>
+ </g><g transform="translate(300 0)">
+ <linearGradient id="night" x1="0" x2=".4" y1="0" y2="1"><stop stop-color="#333e53"/><stop offset="1" stop-color="#2c3647"/></linearGradient>
+ <rect width="300" height="152" fill="#20232b"/>
+ <g transform="translate(84 65)">
+  
+  <g transform="translate(-22 -22) scale(1.833333)"><g fill="none" color="#cbd4df" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><defs><linearGradient id="vela-cloud-face-dark" x1=".27" y1="0" x2=".62" y2="1">
+  <stop stop-color="#383f4b"/><stop offset="1" stop-color="#292f39"/>
+ </linearGradient></defs><g class="server-shape" fill="none" stroke="currentColor">
+  <path class="cloud" d="M7.22 19.66C3.88 19.66 1.6 17.4 1.6 14.27 1.6 11.52 3.32 9.61 5.54 8.99 5.82 8.91 5.93 8.79 6.03 8.52 7.02 5.89 9.32 4.05 12.47 4.05 15.9 4.05 18.73 6.52 19.14 10.11 19.18 10.43 19.29 10.58 19.61 10.71 21.45 11.47 22.4 13.09 22.4 15.04 22.4 17.67 20.44 19.66 17.54 19.66Z" stroke-width="1.39" fill="url(#vela-cloud-face-dark) none"/>
+  <path class="prompt" color="#99b7ed" d="M8.22 10.6 10.95 13.12 8.22 15.64M13.38 15.64H16.55" stroke="currentColor" stroke-width="1.7"/>
+ </g></g></g>
+  <text y="61" text-anchor="middle" font-family="Noto Sans CJK SC, Microsoft YaHei UI, sans-serif" font-size="14" font-weight="500" fill="#edf2fa">管理服务器</text></g><g transform="translate(216 65)">
+  <rect x="-34" y="-34" width="68" height="68" rx="21" fill="url(#night)"/>
+  <g transform="translate(-22 -22) scale(1.833333)"><g fill="none" color="#d6e3fb" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><g class="branch-shape" fill="none" stroke="currentColor" stroke-width="2">
+  <g class="tip" color="#8ab8ff" stroke="currentColor">
+   <path class="fork" d="M6 13.1H12.5C15.97 13.1 18 11.25 18 7.95"/>
+   <circle cx="18" cy="5.36" r="2.57"/>
+  </g>
+  <path d="M6 7.94V18.6"/>
+  <circle cx="6" cy="5.36" r="2.57"/>
+  <circle cx="6" cy="18.61" r="3.37" fill="currentColor" stroke="none"/>
+ </g></g></g>
+  <text y="61" text-anchor="middle" font-family="Noto Sans CJK SC, Microsoft YaHei UI, sans-serif" font-size="14" font-weight="500" fill="#edf2fa">版本管理</text></g>
+ </g></svg>

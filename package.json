@@ -1,0 +1,25 @@
+{
+  "dependencies": {
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-json": "^6.0.2",
+    "@codemirror/lang-python": "^6.2.1",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/search": "^6.7.3",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.3",
+    "@lezer/highlight": "^1.2.5",
+    "@xterm/addon-fit": "^0.10.0",
+    "@xterm/addon-search": "^0.15.0",
+    "@xterm/xterm": "^5.5.0",
+    "diff": "^8.0.4",
+    "esbuild": "^0.28.2",
+    "fflate": "^0.8.2",
+    "lucide": "^0.468.0"
+  },
+  "type": "module",
+  "name": "vela",
+  "version": "0.4.8",
+  "scripts": {
+    "build": "node build.mjs"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Vela 0.2 model handoff manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "command", "notes"],
+  "properties": {
+    "name": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[^\\u0000-\\u001F\\u007F]+$"},
+    "command": {"type": "string", "minLength": 1, "maxLength": 2048, "pattern": "^[^\\u0000-\\u001F\\u007F]+$"},
+    "notes": {"type": "string", "maxLength": 4096}
+  },
+  "examples": [
+    {"name": "Vela · 首次试跑", "command": "python3 -u train.py", "notes": "使用 CPU 和 Python 标准库完成验证，输出 metrics.json。"}
+  ]
+}

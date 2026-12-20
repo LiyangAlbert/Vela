@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" role="img"><title>管理服务器</title><g fill="none" color="#cbd4df" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><defs><linearGradient id="vela-cloud-face-dark" x1=".27" y1="0" x2=".62" y2="1">
+  <stop stop-color="#383f4b"/><stop offset="1" stop-color="#292f39"/>
+ </linearGradient></defs><g class="server-shape" fill="none" stroke="currentColor">
+  <path class="cloud" d="M7 20.06C3.72 20.06 1.39 17.79 1.39 14.6 1.39 11.8 3.03 9.69 5.44 8.99Q5.79 8.89 5.93 8.51C6.99 5.62 9.33 3.86 12.45 3.86 16.01 3.86 18.79 6.44 19.28 10.1Q19.32 10.48 19.74 10.65C21.54 11.44 22.61 13.21 22.61 15.24 22.61 17.96 20.51 20.06 17.55 20.06Z" stroke-width="1.71" fill="url(#vela-cloud-face-dark) none"/>
+  <path class="prompt" color="#99b7ed" d="M7.96 10.75 10.68 13.23 7.96 15.72M13.72 15.72H16.68" stroke="currentColor" stroke-width="2.03"/>
+ </g></g></svg>
