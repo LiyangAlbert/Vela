@@ -1,5 +1,8 @@
 # Vela 0.4.8 · Windows 远程科研工作台
 
+[下载 0.4.8](https://github.com/LiyangAlbert/Vela/releases/tag/v0.4.8) · [运行环境与项目约定](RUNTIME.md) · [构建与测试记录](VALIDATION.md)
+
+Vela 将 SSH 终端、SFTP 文件管理、代码部署、后台训练和 GPU 监控放在同一个浏览器工作台里。Windows 本地连接器负责直连 Linux 服务器。
 安装版面向 64 位 Windows 10 和 Windows 11。使用目标是可通过 SSH 直连的可信 Linux 主机，当前版本每个窗口只管理一条活动连接。无需购买云中转，也无需在远端安装 Vela 常驻程序。
 
 ## 更新到 0.4.8
@@ -133,7 +136,7 @@ SSH 文件操作需要 SFTP。后台任务要求 Bash、GNU 常用工具、nohup
 
 ## 源码与构建
 
-Web 层使用 ES modules、CodeMirror、xterm.js、fflate 和 Lucide。本源码包包含核心工作台与安装器，独立网页入口另行提供。项目上下文、文件差异、ZIP 检查、版本部署、日志解析、资源面板和 Git 界面都在 web/ 下。Go 原生核心负责本地服务、主机指纹、SSH/SFTP、交互式终端和系统浏览器启动。Web 静态文件通过 go:embed 打包，不依赖在线 CDN。源码包不含安装包或生产凭据。
+Web 层使用 ES modules、CodeMirror、xterm.js、fflate 和 Lucide。工作台位于 `web/`，连接器位于 `native/`，Windows 安装器位于 `installer/`，网页入口位于 `portal/`。项目上下文、文件差异、ZIP 检查、版本部署、日志解析、资源面板和 Git 界面都在 web/ 下。Go 原生核心负责本地服务、主机指纹、SSH/SFTP、交互式终端和系统浏览器启动。Web 静态文件通过 go:embed 打包，不依赖在线 CDN。源码包不含安装包或生产凭据。
 
 开发需要 Node.js 22 或更高版本、Go 1.26 系列兼容工具链、NSIS 3.11 和 Python 3。以下命令在 Linux x64 下运行。Windows 构建见 installer/README.md。已提供图标资源文件，若更换图标可用 github.com/akavel/rsrc v0.10.2 生成 amd64 的 .syso。
 
@@ -145,7 +148,10 @@ node --test tests/*.mjs
 (cd native && go test -buildvcs=false -race ./...)
 (cd native && GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -buildvcs=false -trimpath -ldflags='-s -w -H=windowsgui' -o ../dist/Vela.exe .)
 bash installer/build.sh
+(cd portal && node build.mjs)
 ```
+
+安装包和离线 HTML 位于仓库上一级的 `out/` 目录，静态网页位于 `portal/dist/`。只需生成网页时，可在执行 `npm ci` 后，将同版安装包放进 `../out/`，再从仓库根目录运行 `(cd portal && node build.mjs)`。
 
 在构建后运行 `python tests/password_browser.py` 可测试密码登录交互。Windows 系统凭据的实机测试方法见 VALIDATION.md。运行 `python tests/monitor_browser.py` 可测试内嵌监控页面。它需要 Python Playwright 及 Chromium，可通过 CHROMIUM 指定可执行文件。运行 `node tests/monitor_preview.mjs` 可生成独立模拟预览。
 
