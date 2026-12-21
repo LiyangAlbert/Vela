@@ -5,11 +5,6 @@ const $=q=>document.querySelector(q)
 const ico={
   windows:'<path fill="currentColor" stroke="none" d="M1.8 4 10.7 2.7V11H1.8Zm10.3-1.5L22.2 1V11H12.1ZM1.8 12.5h8.9v8.8L1.8 20Zm10.3 0h10.1V23l-10.1-1.5Z"/>',
   github:'<path fill="currentColor" stroke="none" d="M12 1a11 11 0 0 0-3.48 21.43c.55.1.75-.24.75-.53v-2.05c-3.06.66-3.7-1.3-3.7-1.3-.5-1.27-1.22-1.6-1.22-1.6-.99-.69.08-.67.08-.67 1.1.08 1.68 1.14 1.68 1.14.98 1.68 2.57 1.19 3.2.91.1-.71.39-1.19.7-1.46-2.44-.28-5.01-1.22-5.01-5.44 0-1.2.43-2.19 1.14-2.96-.12-.28-.5-1.4.11-2.92 0 0 .93-.3 3.03 1.13a10.5 10.5 0 0 1 5.52 0c2.1-1.43 3.02-1.13 3.02-1.13.61 1.52.23 2.64.11 2.92.71.77 1.14 1.76 1.14 2.96 0 4.23-2.57 5.16-5.02 5.43.4.34.75 1.01.75 2.04v3c0 .3.2.64.76.53A11 11 0 0 0 12 1Z"/>',
-  terminal:'<g stroke-width="1.55"><rect x="2.2" y="3.8" width="19.6" height="16.4" rx="3.6" fill="currentColor" fill-opacity=".07"/><path d="M6.5 8.9 10 12l-3.5 3.1m6.1.4h4.9" stroke-width="1.8"/></g>',
-  deploy:'<g stroke-width="1.55"><path fill="currentColor" fill-opacity=".1" d="M11 2.55q1-.5 2 0L21 7q.94.5 0 1.02l-8 4.43q-1 .5-2 0L3 8.02Q2 7.5 3 7Z"/><path d="m2.5 12 8.5 4.7q1 .5 2 0l8.5-4.7m-19 4.4 8.5 4.7q1 .5 2 0l8.5-4.7"/></g>',
-  monitor:'<g stroke-width="1.55"><rect x="2.15" y="3.4" width="19.7" height="14.65" rx="3" fill="currentColor" fill-opacity=".07"/><path d="M5.4 11.9H8l2.2-4.8 3.35 7 2.25-4.3 1.05 2.1h1.75M12 18v3m-4.5 0h9"/></g>',
-  box:'<g stroke-width="1.55"><path d="M12 2 2.8 7v10l9.2 5 9.2-5V7L12 2Z" fill="currentColor" fill-opacity=".06"/><path d="M3 7.2 12 12l9-4.8M12 12v9.5M7.5 4.5l9.1 5v3.4"/></g>',
-  doc:'<path fill="currentColor" fill-opacity=".08" d="M7 2.8h7l5.5 5.5v10.5a2.4 2.4 0 0 1-2.4 2.4H7a2.4 2.4 0 0 1-2.4-2.4V5.2A2.4 2.4 0 0 1 7 2.8Z"/><path d="M13.7 3.3V7q0 1.5 1.5 1.5h3.6M8.4 12.2h7.2m-7.2 4h4.8"/>',
   open:marks.SquareTerminal,
   down:'<path d="m6 9 6 6 6-6"/>',
   book:'<path d="M12 6.3C9.6 4.4 5.2 4 2.5 4.9v14.2c3.5-1.1 7-.4 9.5 1.3 2.5-1.7 6-2.4 9.5-1.3V4.9C18.8 4 14.4 4.4 12 6.3Zm0 0v14" stroke-width="1.6"/>',
@@ -23,7 +18,7 @@ const ico={
   sun:marks.Sun,moon:marks.Moon
 }
 const icon=name=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+ico[name]+'</svg>'
-for(const el of document.querySelectorAll('[data-icon]')) el.innerHTML=icon(el.dataset.icon)
+for(const el of document.querySelectorAll('[data-icon]:empty')) el.innerHTML=icon(el.dataset.icon)
 
 const root=document.documentElement
 const canvas=$('.hero canvas')

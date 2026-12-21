@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" aria-hidden="true">
+  <defs>
+    <linearGradient id="meter-stand" x2="0" y2="1">
+      <stop stop-color="#708d95"/><stop offset=".76" stop-color="#c5d6d8"/><stop offset="1" stop-color="#8da9ae"/>
+    </linearGradient>
+    <linearGradient id="meter-edge" x2=".25" y2="1">
+      <stop stop-color="#dfefed"/><stop offset="1" stop-color="#a1bdc0"/>
+    </linearGradient>
+    <linearGradient id="meter-screen" x2=".48" y2="1">
+      <stop stop-color="#449d99"/><stop offset="1" stop-color="#18645f"/>
+    </linearGradient>
+  </defs>
+  <path d="M16 28h8l1 5 3 1.2c1 .4.8 1.8-.4 1.8H12.4c-1.2 0-1.4-1.4-.4-1.8l3-1.2Z" fill="url(#meter-stand)" stroke="#819fa5" stroke-width=".65"/>
+  <rect x="2" y="4" width="36" height="25.5" rx="6" fill="url(#meter-edge)" stroke="#8aa7aa" stroke-width=".85"/>
+  <rect x="4" y="6" width="32" height="21" rx="4.2" fill="url(#meter-screen)" stroke="#174f53" stroke-opacity=".4"/>
+  <path d="M7.5 17.5h5.2l3.5-7 5.5 12.2 3.8-9 2 3.8h5" fill="none" stroke="#e0fff6" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

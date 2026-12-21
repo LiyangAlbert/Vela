@@ -1,6 +1,14 @@
 # Vela 0.4.8 验证记录
 
-## GitHub Pages · r5
+## GitHub Pages · r6
+
+[官网](https://liyangalbert.github.io/Vela/)与[离线网页](https://github.com/LiyangAlbert/Vela/releases/download/v0.4.8/Vela-Web-0.4.8-r6.html)内嵌五枚 SVG 图标。构建检查覆盖图标完整性、ID 唯一性和本地引用。
+
+在 Chromium 中检查了浅色与深色主题、窄屏布局、三个功能预览入口和交付规范弹窗。31 项 Node 测试通过。
+
+单文件网页共 7,262,668 字节，[SHA-256](https://github.com/LiyangAlbert/Vela/releases/download/v0.4.8/Vela-Web-0.4.8-r6.sha256) 为 `ac9643fe4caac3ecadbc775a2679c9fa1a58d194f99488d20f19c861072b721c`。Windows 安装包保持不变。
+
+## 历史网页 r5
 
 [官网](https://liyangalbert.github.io/Vela/)与[离线网页](https://github.com/LiyangAlbert/Vela/releases/download/v0.4.8/Vela-Web-0.4.8-r5.html)的层叠背景随主题重新绘制。首次打开跟随系统，手动选择后记住偏好。导航、启动按钮及资源卡片的图文间距随屏幕宽度调整。
 

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" aria-hidden="true">
+  <defs>
+    <linearGradient id="stack-side" x2="1" y2="0">
+      <stop stop-color="#8592cf"/><stop offset=".46" stop-color="#7782c5"/>
+      <stop offset=".56" stop-color="#5c67ab"/><stop offset="1" stop-color="#6976bd"/>
+    </linearGradient>
+    <linearGradient id="stack-top" x2=".35" y2="1">
+      <stop stop-color="#ebeefe"/><stop offset="1" stop-color="#acbbf2"/>
+    </linearGradient>
+    <path id="stack-plate" d="M3.8 11.9q-2.1-1.2 0-2.4L17.5 3q2.5-1.2 5 0l13.7 6.5q2.1 1.2 0 2.4L22.5 18.5q-2.5 1.2-5 0Z"/>
+    <path id="stack-edge" d="M2.75 10.7v2.2q0 .65 1.05 1.2l13.7 6.6q2.5 1.2 5 0l13.7-6.6q1.05-.55 1.05-1.2v-2.2Z"/>
+  </defs>
+  <g fill="url(#stack-side)">
+    <use href="#stack-edge" y="16"/>
+    <use href="#stack-plate" y="16" fill="#95a3e0"/>
+    <use href="#stack-edge" y="8"/>
+    <use href="#stack-plate" y="8" fill="#b2bff3"/>
+    <use href="#stack-edge"/>
+    <use href="#stack-plate" fill="url(#stack-top)" stroke="#8897d5" stroke-width=".8"/>
+  </g>
+  <path d="m4 11.5 13.6 6.4q2.4 1.2 4.8 0L36 11.5" stroke="white" stroke-opacity=".62" fill="none"/>
+</svg>

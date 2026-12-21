@@ -8,7 +8,7 @@ const sha = (data, encoding = 'hex') => createHash('sha256').update(data).digest
 const setup = 'Vela-Setup-0.4.8-x64.exe'
 const exe = read('../../out/' + setup)
 const web = read('dist/index.html', 'utf8')
-const local = read('../../out/Vela-Web-0.4.8-r5.html', 'utf8')
+const local = read('../../out/Vela-Web-0.4.8-r6.html', 'utf8')
 assert(read('dist/' + setup).equals(exe), 'Installer copy differs from build output')
 
 const scripts = [...web.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
@@ -24,6 +24,20 @@ const policy = web.match(/<meta\s+http-equiv="Content-Security-Policy"\s+content
 assert(policy?.split(';').map(s => s.trim()).includes(`script-src 'sha256-${sha(js, 'base64')}'`), 'Invalid script CSP')
 assert(policy.includes("connect-src 'self'"), 'Expected same-origin fetches only')
 assert(!/@@[A-Z_]+@@/.test(web) && !/id="pack"/.test(web), 'Unresolved placeholder or inline installer on web')
+
+// Inline SVG fragments share the page's ID namespace, including on file://.
+const markup = web.replace(scripts[0][0], '')
+const collectIds = html => [...html.matchAll(/\sid=["']([^"']+)["']/g)].map(m => m[1])
+const ids = collectIds(markup)
+assert.equal(new Set(ids).size, ids.length, 'Duplicate HTML or SVG ID')
+for (const name of ['terminal', 'deploy', 'monitor', 'doc', 'box']) {
+  const svg = markup.match(new RegExp(`<i\\b[^>]*data-icon="${name}"[^>]*>\\s*(<svg\\b[^>]*>[\\s\\S]*?</svg>)\\s*</i>`))?.[1]
+  assert(svg, 'Missing inline icon: ' + name)
+  const fragments = collectIds(svg)
+  for (const [, ref] of svg.matchAll(/\b(?:url\(\s*|(?:href|src)\s*=\s*)["']?([^"'\s)]+)/gi)) {
+    assert(ref.startsWith('#') && fragments.includes(ref.slice(1)), `Unresolved or external reference in ${name}: ${ref}`)
+  }
+}
 
 const samples = web.match(/<div\b[^>]*\bid="samples"[^>]*>([^<]+)<\/div>/)?.[1]
 assert(samples, 'Missing preview manifest')
