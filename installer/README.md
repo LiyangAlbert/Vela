@@ -1,28 +1,30 @@
-# Vela Windows installer
+# Windows 安装器
 
-Vela installs under `%LOCALAPPDATA%\Programs\Vela` and registers a Start menu shortcut and a per-user uninstall entry. The final page offers to open Vela and create a desktop shortcut. Silent installation uses `/S` and skips both prompts. The installer and uninstaller only change the current user's files and HKCU registration. Both leave `%APPDATA%\Vela` intact so that server profiles and SSH host fingerprints survive updates or removal.
+安装到当前用户的 `%LOCALAPPDATA%\Programs\Vela`，写入开始菜单和卸载项。静默安装使用 `/S`，跳过启动和桌面快捷方式提示。
 
-Passwords saved by explicit opt-in are kept in Windows Credential Manager. Updates and uninstall preserve them. Clear individual passwords in the connection dialog before uninstalling to remove the credentials.
+- **升级与卸载**　先保存编辑、完成传输。交互安装可请求旧版正常退出，静默模式需自行退出。0.1.0 请从工作台设置退出。安装器按文件替换，遇到锁定时可重试。
+- **数据保留**　配置和主机指纹保留在 `%APPDATA%\Vela`。如需删除 Windows 凭据管理器中的密码，请在卸载前从连接窗口清除。
+- **网页唤起**　若 `vela` 协议可用，注册到 `HKCU\Software\Classes`。`vela://open` 仅以固定参数 `--open` 启动工作台，不转发网址、主机或命令。保留第三方注册项。
 
-## Launch and updates
+## 构建
 
-The website can link to `vela://open`. Setup registers the `vela` scheme in `HKCU\Software\Classes` when available. Its command is always the quoted absolute path to Vela.exe followed by the literal argument `--open`. The handler forwards no URL, hostname, file or command. An existing third-party handler is left in place. Uninstall only removes Vela's own protocol values after checking ownership and the command.
+从仓库根目录执行。需要 Node.js 22+、Go 1.26、Python 3 和 NSIS 3.11。产物位于 `../out/Vela-Setup-0.4.8-x64.exe`。
 
-Save changes and finish transfers before updating. Run the new setup directly over the previous installation. An interactive update or uninstall can request a graceful exit through `--shutdown-for-update` when the current installation has registered that capability. The user can decline. Silent mode leaves running instances alone. With 0.1.0, use Settings → Exit Vela first. Closing just the browser window can leave that release running for about four minutes. A locked executable prevents replacement and can be retried. Each replacement is staged under a unique temporary name and moved into place on the same volume. This provides per-file atomicity only. No process is terminated by name.
-
-## Build
-
-Start from the source root containing `web`, `native` and `installer`. Prepare the bundled Web UI, `dist/Vela.exe`, `dist/NOTICE.txt` and the supplied `assets/vela.ico`. Use a Go version compatible with `native/go.mod`, Node.js, npm and Python 3.
-
-On Linux x86-64, run the following commands after building the application.
+### Linux x64
 
 ```sh
+npm ci
+(cd native && go mod download && go mod verify)
+npm run build
+(cd native && GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -buildvcs=false -trimpath -ldflags='-s -w -H=windowsgui' -o ../dist/Vela.exe .)
 bash installer/build.sh
 ```
 
-The script uses installed NSIS if available. Otherwise it fetches two pinned NSIS 3.11 packages from Debian, checks SHA-256 and unpacks them in the user cache. That fallback requires curl, sha256sum and dpkg-deb. Set `MAKENSIS` to select an installed compiler.
+可用 `MAKENSIS` 指定编译器。缺少本地 NSIS 时，脚本使用 `curl`、`sha256sum` 和 `dpkg-deb` 下载并校验固定版本的 Debian 包。
 
-On Windows x64, install NSIS 3.11 or later. Run these commands in PowerShell to build the Web UI, the Windows application, then its installer.
+### Windows x64 · PowerShell
+
+按需调整 NSIS 路径。
 
 ```powershell
 npm ci
@@ -43,8 +45,6 @@ python verify.py
 Pop-Location
 ```
 
-Adjust the compiler path if needed. The output is `../out/Vela-Setup-0.4.8-x64.exe`. The setup uses the amd64 Unicode stub if available, with a Unicode x86 stub fallback for NSIS packages that ship only that runtime. The application payload always targets x64.
+## 核验
 
-## Test
-
-`verify.py` checks the unsigned installer's internal CRC, per-user execution manifest, exact app and notice contents, x64 architecture, language strings, constant launch command, upgrade marker and uninstaller instructions. Run it before Authenticode signing. In a disposable Windows user profile, `installer/smoke.ps1` exercises silent install, a simulated locked legacy upgrade, reinstall, file hashes, shortcuts, URL registration, preservation of settings and unrelated values, and removal. It stops if it finds a prior installation or shortcut. Test the interactive wizard separately, including launch from the finished setup, opening `vela://open` twice, declining and accepting an active update, and connecting to a disposable SSH host.
+签名前运行 `verify.py`，检查 CRC、用户权限、x64 文件、许可、协议命令及卸载指令。在没有旧版安装和快捷方式的独立 Windows 测试账户运行 `installer/smoke.ps1`，验证静默安装、文件锁定、重复安装、配置保留和卸载。另行检查安装向导、协议唤起、运行中升级和 SSH 登录。

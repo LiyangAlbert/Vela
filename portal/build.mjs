@@ -19,11 +19,11 @@ for(const shot of shots){
  online[shot]=name
  offline[shot]='data:image/png;base64,'+read('src/'+name).toString('base64')
 }
-const common=template.replace('@@WORDMARK@@',()=>read('../assets/wordmark.svg','utf8')).replaceAll('@@ICON@@','data:image/svg+xml;base64,'+svg.toString('base64')).replace('@@CSS@@',()=>read('src/style.css','utf8')).replace('@@JS@@',()=>js)
+const common=template.replace('@@SAIL@@',()=>read('src/sail.svg','utf8')).replace('@@WORDMARK@@',()=>read('../assets/wordmark.svg','utf8')).replaceAll('@@ICON@@','data:image/svg+xml;base64,'+svg.toString('base64')).replace('@@CSS@@',()=>read('src/style.css','utf8')).replace('@@JS@@',()=>js)
 const csp="default-src 'none'; script-src 'sha256-"+sha(js,'base64')+"'; img-src data: 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src "
 mkdirSync('dist',{recursive:true})
 const notice='\n<!--\n'+read('../node_modules/fflate/LICENSE','utf8').replaceAll('--','- -')+'\n-->\n'
 write('dist/index.html',common.replace('@@SHOTS@@',JSON.stringify(online)).replace('@@CSP@@',csp+"'self'").replace('@@PACK@@','')+notice)
 cp('../../out/'+setup,'dist/'+setup)
-write('../../out/Vela-Web-0.4.8.html',common.replace('@@SHOTS@@',JSON.stringify(offline)).replace('@@CSP@@',csp+"'none'").replace('@@PACK@@','<div id="pack" hidden>'+exe.toString('base64')+'</div>')+notice)
+write('../../out/Vela-Web-0.4.8-r2.html',common.replace('@@SHOTS@@',JSON.stringify(offline)).replace('@@CSP@@',csp+"'none'").replace('@@PACK@@','<div id="pack" hidden>'+exe.toString('base64')+'</div>')+notice)
 console.log('Portal',setup,exe.length,sha(exe))

@@ -1,66 +1,60 @@
 # Vela 0.4.8 运行接口
 
-通过「运行环境」初始化后，项目内会有一个可直接导入的 Python 模块。任务由 SSH 工作流启动，服务器无需额外的 Web 服务或开放新端口。不要向大模型提供本机服务的令牌、私钥、密码、登录地址或 SSH 配置。
+把工作台的「项目说明」与本页一起交给模型。先核对路径、日志和源码，移除凭据、登录地址及敏感数据。
 
-## 项目结构
+## 交付完整项目
 
-| 位置 | 约定 |
+ZIP 根目录放 `vela.json`、入口文件、完整源码、`requirements.txt` 和简短 README。说明改动、依赖、低成本验证方法、正式命令与预期产物。缺失的环境或数据请明确列出。保留原有划分、随机种子和评估口径。
+
+```json
+{
+  "name": "训练自测",
+  "command": "python3 -u train.py",
+  "notes": "检查项目环境后运行，在输出目录查看 metrics.json 和 loss.png。"
+}
+```
+
+- [清单](assets/vela.schema.json) 用 UTF-8，最多 16 KiB。版本名、单行 Bash 命令和说明分别限 128、2048、4096 字符。旧包可省略清单，运行前需核对推断出的命令。
+- 使用单卷、未加密的普通 ZIP，文件名采用 UTF-8 相对路径。压缩包 ≤ 64 MiB，解压后 ≤ 128 MiB，单文件 ≤ 32 MiB，含目录最多 2048 项。
+- 排除链接、密钥、`.env`、`.git`、`.vela`、虚拟环境和缓存。数据与权重另传。启动命令只运行程序，安装依赖或修改环境须另行确认。
+
+## 任务如何运行
+
+远程 Linux 需有 Bash、GNU 常用工具、`nohup`、`setsid` 和 `/proc`。初始化 Python 环境需 Python 3.8+ 和 venv，MVML 训练预设需 Python 3.10+。GPU 监控使用 `nvidia-smi`。
+
+普通命令从项目根目录启动，部署命令从项目内的 `.vela/releases/<版本>/` 启动。各版本共享 SSH 账号权限和项目环境。代码通过环境变量读写文件，避免写死服务器路径。
+
+| 变量 | 用途 |
 | --- | --- |
-| `data/`、`Index/` | 通过项目根目录定位数据与原有划分。请按只读方式使用。初始化仅创建 data，Index 由项目提供 |
-| `.venv/` | 该项目的 Python 环境，所有版本共用。依赖变更须由用户确认 |
-| `.vela/runtime/vela_runtime.py` | 标准库运行接口。若未完成初始化，不应假定该模块存在 |
-| `.vela/releases/<版本>/` | 完整代码包发布目录。部署任务从该目录启动 |
-| `.vela/jobs/<任务编号>/` | 任务命令、状态与日志。不要在命令中写入凭据 |
-| `outputs/<任务编号>/` | 当前工作目录下独立的输出目录。普通命令的工作目录是项目根目录，部署命令的工作目录是发布目录 |
+| `VELA_PROJECT_ROOT` | 原项目的绝对路径。只读访问 `data/` 和已有的 `Index/`，后者由项目提供 |
+| `VELA_JOB_ID` | 本次后台任务编号。命令、状态和日志保存在项目的 `.vela/jobs/<任务编号>/` |
+| `VELA_OUTPUT_DIR` | 任务工作目录下 `outputs/<任务编号>/` 的绝对路径 |
+| `PATH` | 优先使用项目绑定环境的 `bin/`。自动模式依次尝试项目 `.venv` 和系统 Python |
+| `VIRTUAL_ENV` | 使用 venv 时指向该环境 |
+| `CONDA_PREFIX`、`CONDA_DEFAULT_ENV` | 使用 Conda 时分别为环境路径和目录名。不会执行激活钩子 |
+| `PYTHONPATH`、`MPLBACKEND` | 初始化后，普通任务的搜索路径包含 `.vela/runtime/`。绘图后端为 `Agg` |
 
-## 任务变量
+每个后台任务独立执行，标准输入接到 `/dev/null`。逐行刷新进度，成功返回 0，失败返回非零并说明原因。命令和日志会留在服务器上，请勿写入凭据。
 
-| 变量 | 取值 |
-| --- | --- |
-| `VELA_PROJECT_ROOT` | 连接设置中的项目根目录 |
-| `VELA_OUTPUT_DIR` | 本次任务独立输出目录的绝对路径 |
-| `VELA_JOB_ID` | 本次后台任务标识 |
-| `MPLBACKEND` | Agg，使用非交互式绘图 |
-| `PATH` | 选定的环境 bin 目录优先。自动模式依次选择项目 .venv 和服务器默认 Python |
-| `VIRTUAL_ENV` | 运行 venv 时设置为对应环境目录 |
-| `CONDA_PREFIX`、`CONDA_DEFAULT_ENV` | 绑定 Conda 时设置为环境目录和目录名。不会加载 activate.d 脚本 |
-| `PYTHONPATH` | 安装运行库后，普通任务自动包含项目运行库目录 |
+## 保存结果
 
-说明中附带的绝对路径供核对上下文与诊断，提交的代码要使用环境变量定位数据与结果。历史任务记录启动环境及工作目录，重新运行时请核对当前解释器。
-
-初始化任务使用系统模式。原生终端保留账户自身的环境，使用「项目环境」可启动单独的调试终端。任务内建议先复用原有数据索引、随机种子和评估口径，日志中说明数据集与划分。
-
-## 可运行的最小例子
-
-下例只演示接口。真实项目请替换为实际计算的指标。
+在「运行环境」初始化后，可用以下代码验证接口。数值仅作示例，正式训练请写入实际指标。
 
 ```python
-from pathlib import Path
-import os
-from vela_runtime import line_plot, save_metrics, output_path
+from vela_runtime import line_plot, output_path, save_metrics
 
-root = Path(os.environ["VELA_PROJECT_ROOT"])
 loss = [0.72, 0.51, 0.36]
-for epoch, value in enumerate(loss, start=1):
+for epoch, value in enumerate(loss, 1):
     print(f"epoch={epoch} loss={value}", flush=True)
 save_metrics({"loss": loss[-1], "epochs": len(loss)})
 line_plot(loss, "loss.png")
-output_path("summary.txt").write_text("interface check", encoding="utf-8")
+output_path("summary.txt").write_text("OK", encoding="utf-8")
 ```
 
-- `output_path(name)` 接受单个文件名并返回 pathlib.Path。
-- `save_metrics(mapping)` 写入 UTF-8 的 metrics.json。推荐顶层使用清晰的数值字段，禁止 NaN 和无穷大。
-- `line_plot(values, filename="plot.png")` 接受有限数值序列，使用标准库生成 PNG。
-- `save_figure(fig, filename="figure.png", dpi=160)` 接收 Matplotlib Figure，要求先安装 Matplotlib。
-- 尚未初始化时，使用 `Path(os.environ.get("VELA_OUTPUT_DIR", "outputs"))` 并创建需要的目录。运行成功返回 0，异常返回非零退出码，及时刷新输出。
-- 结果页直接读取本次输出目录。metrics.json 预览上限为 256 KiB，最多展示 48 个标量字段。静态 PNG、JPEG、WebP 预览上限为 8 MiB，单边不超过 8192 像素，总计不超过 16777216 像素。大文件请单独下载。
+`output_path(name)` 接受单个文件名并返回 `Path`。`save_metrics(dict)` 写入 UTF-8 的 `metrics.json`，数值须有限。`line_plot(values, filename="plot.png")` 将非空有限数列绘成 PNG。安装 Matplotlib 后还可调用 `save_figure(fig, filename="figure.png", dpi=160)`。
 
-## 交付 ZIP
+未初始化时，用 `Path(os.environ.get("VELA_OUTPUT_DIR", "outputs"))` 定位输出目录，按需创建并直接写入文件。结果页可预览最多 256 KiB 的 `metrics.json`（48 个标量字段）及静态 PNG、JPEG、WebP（每张 ≤ 8 MiB，单边 ≤ 8192 像素，合计 ≤ 16,777,216 像素）。更大的文件请下载查看。
 
-根目录提供 UTF-8 的 vela.json、完整可运行的入口、源码、README 和依赖清单。参见 [模型交付清单](assets/vela.schema.json)。清单是给模型的推荐严格格式，工作台也兼容没有清单的旧代码包。清单文件最大为 16 KiB。程序命令作为一行 Bash 指令供用户审核，不在启动命令内安装系统软件。大数据和权重单独传输。
+## 断连与恢复
 
-## 后台任务与断连
-
-通过工作台、专注模式或部署执行的后台任务，使用 nohup 与 setsid 运行独立 Bash 进程。标准输入连接到 /dev/null，标准输出和错误流写入项目下的 .vela/jobs/<任务编号>/log。需要确认输入的程序请在交互终端调试。任务发布启动记录后才会显示为已启动。启动回执丢失时，连接器只按原编号检查记录，避免重复执行。
-
-客户端按账号、主机指纹和项目目录隔离上次任务编号与页面偏好。重新连接后从服务器读取命令、工作目录、解释器、退出码和日志。应用不会保存训练内存或自动恢复检查点。服务器重启、作业调度策略、资源限制、注销清理或用户主动停止均可能中止进程。需要跨重启恢复训练时，项目代码应自行写入并加载检查点。
+工作台通过 `nohup` 和 `setsid` 启动后台任务。启动回执丢失时，先按原编号查记录，避免重复提交。重连同一主机、账号和项目后可查命令、目录、解释器、退出码与日志。交互终端可能随断连结束。主机重启、会话清理或资源限制也可能中止后台任务，需要恢复训练时请在代码中保存并加载检查点。

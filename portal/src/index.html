@@ -1,47 +1,100 @@
 <!doctype html>
-<html lang="zh-CN"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="@@CSP@@">
-<title>Vela · 远程工作台</title>
-<link rel="icon" href="@@ICON@@"><style>@@CSS@@</style>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="@@CSP@@">
+  <title>Vela · 远程工作台</title>
+  <meta name="description" content="在 Windows 上通过 SSH 连接服务器，管理项目环境、部署代码、查看实验结果。">
+  <link rel="icon" href="@@ICON@@">
+  <style>@@CSS@@</style>
 </head>
 <body>
-<header><div class="frame row"><div class="logo"><img src="@@ICON@@" width="38" height="38" alt="">@@WORDMARK@@</div>
-<nav><button id="mode" title="切换明暗模式" aria-label="切换明暗模式"></button><button id="help"><i data-icon="help"></i>使用指南</button><button class="soft" id="updates"><i data-icon="box"></i>安装与更新</button></nav></div></header>
-<main class="frame">
-<section class="hero">
- <canvas aria-hidden="true"></canvas>
- <div class="intro">
- <div class="platform"><i data-icon="windows"></i>Windows x64</div>
- <h1>远程工作台</h1><p>连接你的服务器，部署代码，查看实验结果。</p>
- <div class="cta"><a class="primary btn" href="vela://open" id="open"><i data-icon="open"></i>打开工作台</a><button id="preview">预览界面</button></div>
- </div>
-</section>
-<div id="status" hidden role="status"><div><strong id="launchStatus"></strong><p id="tip"></p></div><button class="soft" id="missing" hidden>获取离线包</button><button id="hide" aria-label="关闭提示"><i data-icon="cancel"></i></button></div>
-<div class="tools">
-<section><div class="heading"><h2>检查代码包</h2><button id="try">使用示例</button></div>
-<input hidden type="file" id="archive" accept=".zip,application/zip">
-<button id="drop">
-<svg aria-hidden="true" class="folder" viewBox="0 0 88 78" fill="none">
- <defs><linearGradient id="back" x1=".06" y1="0" x2="1" y2=".76"><stop stop-color="#6eaafa"/><stop offset="1" stop-color="#245ed1"/></linearGradient><linearGradient id="front" x1=".15" y1=".06" x2=".85" y2=".94"><stop stop-color="#afe1ff"/><stop offset="1" stop-color="#72a4fa"/></linearGradient></defs>
- <path d="M7 55V22q0-6 6-6h16q3 0 5 2l4 5h35q6 0 6 6v31q0 6-6 6H14q-7 0-7-11Z" fill="url(#back)"/>
- <g transform="rotate(-11 43 34)"><rect x="21" y="10" width="38" height="45" rx="5" fill="#f2f5ff" stroke="#b5c8f3"/></g>
- <g transform="rotate(9 46 34)"><rect x="32" y="8" width="35" height="48" rx="5" fill="#fff" stroke="#bdcfee"/><path d="m44 18-5 4 5 4m10-8 5 4-5 4m-3-10-4 12" stroke="#4172d1" stroke-linecap="round" stroke-width="2"/></g>
- <path d="M8 37q0-5 6-5h19q4 0 7-3l3-2h33q6 0 6 6l-3 28q-.5 6-7 6H16q-6 0-6-6Z" fill="url(#front)" stroke="#93bbfb" stroke-width=".75"/>
- <path d="M10 34q1-1.5 4-1.5h19q4 0 7-3l3-2h33q3 0 4.4 1.7" stroke="#d6f4ff" stroke-width="1.3"/>
- <path d="M44 56V39m-7 7 7-7 7 7" stroke="#fff" stroke-width="3.25" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
-<strong>拖入 ZIP，或<span>选择文件</span></strong><small>仅在本页检查结构与入口，不上传文件</small></button>
-<div id="result" hidden aria-live="polite"></div></section>
-<section><div class="heading"><h2>开发资料</h2></div>
-<div class="resources">
- <button id="spec"><span class="tile"><i data-icon="doc"></i></span><span class="text"><strong>模型交付规范</strong><small>代码约定、ZIP 结构与结果接口</small></span><i data-icon="list"></i></button>
- <button id="example"><span class="tile green"><i data-icon="play"></i></span><span class="text"><strong>示例训练包</strong><small>Python 3  ·  CPU  ·  合成数据</small></span><i data-icon="save"></i></button>
-</div></section></div>
-<footer><span><i data-icon="shield"></i>SSH 凭据只在本机工作台中输入</span><span>Vela  ·  0.4.8</span></footer>
-</main>
-<dialog aria-labelledby="title"><div class="dialoghead"><h2 id="title"></h2><button id="close" aria-label="关闭"><i data-icon="cancel"></i></button></div><div id="body"></div><div class="actions"></div></dialog>
-<div id="notice" role="status" hidden></div>
-<div hidden id="samples">@@SHOTS@@</div>
-@@PACK@@
-<script>@@JS@@</script></body></html>
+  <header class="wrap">
+    <div class="brand"><img src="@@ICON@@" width="42" height="42" alt="">@@WORDMARK@@</div>
+    <nav aria-label="实用工具">
+      <button id="help"><i data-icon="book"></i>使用指南</button>
+      <button id="updates"><i data-icon="save"></i>安装与更新</button>
+      <span class="sep"></span>
+      <button id="mode" class="round" aria-label="切换主题"></button>
+    </nav>
+  </header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="heading">
+      <div class="intro">
+        <div class="version"><i data-icon="windows"></i>Windows x64 <span></span> v0.4.8</div>
+        <h1 id="heading">远程工作台</h1>
+        <p>连接服务器，部署代码，跟踪实验进度。</p>
+        <div class="cta">
+          <a id="open" class="primary" href="vela://open"><i data-icon="open"></i>打开工作台</a>
+          <button id="preview" class="soft"><i data-icon="play"></i>界面预览</button>
+        </div>
+      </div>
+      <div class="art" aria-hidden="true">@@SAIL@@</div>
+    </section>
+    <div class="tools">
+      <section class="check" aria-labelledby="ziptitle">
+        <div class="heading"><h2 id="ziptitle">代码包检查</h2><button class="link" id="try">试用示例</button></div>
+        <input type="file" accept=".zip,application/zip" id="archive" hidden>
+        <button type="button" id="drop">
+          <svg class="folder" width="74" height="62" viewBox="0 0 84 72" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="back" x2=".1" y2="1"><stop stop-color="#83b4ff"/><stop offset="1" stop-color="#4474cd"/></linearGradient>
+              <linearGradient id="front" x2="0" y2="1"><stop stop-color="#cde4ff"/><stop offset=".46" stop-color="#b2d4ff"/><stop offset="1" stop-color="#8ebaff"/></linearGradient>
+              <linearGradient id="paper" x2=".2" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#e5efff"/></linearGradient>
+            </defs>
+            <g transform="rotate(-6 42 36)">
+              <path d="M10 56V20Q10 15 15 15H29Q32 15 35 19L37 21H67Q72 21 72 26V57Q72 62 67 62H16Q10 62 10 56" fill="url(#back)" stroke="#618fd0" stroke-opacity=".36"/>
+              <g class="paper">
+                <rect x="22" y="13" width="44" height="39" rx="4" transform="rotate(12 44 32)" fill="#dceaff" stroke="#b5cdf3"/>
+                <rect x="18" y="23" width="48" height="31" rx="3" fill="url(#paper)" stroke="#d8e6fa"/>
+              </g>
+              <path d="M10 57 7.5 34Q7 30 12 30H71Q76 30 75 35L72.5 57Q72 63 66 63H17Q11 63 10 57Z" fill="url(#front)" stroke="#6594de" stroke-width=".85" stroke-opacity=".6"/>
+              <path d="M9 33Q10 31 12 31H71Q73 31 74 33" stroke="white" opacity=".74"/>
+              <path d="m34 43-4 4 4 4m14-8 4 4-4 4m-5-10-4 12" stroke="#386db7" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+            </g>
+          </svg>
+          <strong>拖入 ZIP 文件，或<span>选择文件</span></strong>
+          <small>仅在本地检查，不上传或执行代码</small>
+        </button>
+        <div id="result" hidden aria-live="polite" aria-atomic="true"></div>
+      </section>
+      <section aria-labelledby="restitle">
+        <div class="heading"><h2 id="restitle">项目资源</h2></div>
+        <div class="resources">
+          <button id="spec">
+            <i data-icon="doc"></i>
+            <span><strong>模型交付规范</strong><small>查看并复制 ZIP 结构与运行约定</small></span>
+            <i data-icon="right"></i>
+          </button>
+          <button id="example">
+            <i data-icon="box"></i>
+            <span><strong>示例项目</strong><small>下载可在 CPU 上运行的训练示例</small></span>
+            <i data-icon="save"></i>
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="wrap">
+    <span><i data-icon="shield"></i>SSH 凭据只在本机工作台输入</span>
+    <button id="trouble"><i data-icon="question"></i>工作台无法打开？</button>
+  </footer>
+  <aside id="status" hidden>
+    <div role="status"><strong id="launchStatus"></strong><small id="tip"></small></div>
+    <button class="link" id="missing">安装与更新</button>
+    <button class="round" id="hide" aria-label="关闭启动提示"><i data-icon="cancel"></i></button>
+  </aside>
+  <dialog aria-labelledby="title">
+    <div class="sheet">
+      <div class="bar"><h2 id="title"></h2><button class="round" id="close" aria-label="关闭" autofocus><i data-icon="cancel"></i></button></div>
+      <div id="body"></div>
+      <div class="actions"></div>
+    </div>
+  </dialog>
+  <div hidden id="samples">@@SHOTS@@</div>
+  @@PACK@@
+  <script>@@JS@@</script>
+</body>
+</html>
