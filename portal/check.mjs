@@ -8,7 +8,7 @@ const sha = (data, encoding = 'hex') => createHash('sha256').update(data).digest
 const setup = 'Vela-Setup-0.4.8-x64.exe'
 const exe = read('../../out/' + setup)
 const web = read('dist/index.html', 'utf8')
-const local = read('../../out/Vela-Web-0.4.8-r6.html', 'utf8')
+const local = read('../../out/Vela-Web-0.4.8-r7.html', 'utf8')
 assert(read('dist/' + setup).equals(exe), 'Installer copy differs from build output')
 
 const scripts = [...web.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]

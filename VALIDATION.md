@@ -1,6 +1,12 @@
 # Vela 0.4.8 验证记录
 
-## GitHub Pages · r6
+## GitHub Pages · r7
+
+[官网](https://liyangalbert.github.io/Vela/)与[离线网页](https://github.com/LiyangAlbert/Vela/releases/download/v0.4.8/Vela-Web-0.4.8-r7.html)使用五枚跟随主题的蓝色分层图标。检查了浅色与深色显示、手机与平板布局、离线部署预览。31 项 Node 测试通过。
+
+单文件网页共 7,259,422 字节，[SHA-256](https://github.com/LiyangAlbert/Vela/releases/download/v0.4.8/Vela-Web-0.4.8-r7.sha256) 为 `90b8a32f52e32ed9c8de0c4696fdbbceb6f1984740d8a369b21799a6b77aedbe`。Windows 安装包保持不变。
+
+## 历史网页 r6
 
 [官网](https://liyangalbert.github.io/Vela/)与[离线网页](https://github.com/LiyangAlbert/Vela/releases/download/v0.4.8/Vela-Web-0.4.8-r6.html)内嵌五枚 SVG 图标。构建检查覆盖图标完整性、ID 唯一性和本地引用。
 

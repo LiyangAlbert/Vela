@@ -1,19 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" aria-hidden="true">
-  <defs>
-    <linearGradient id="pkg-top" x2=".68" y2="1">
-      <stop stop-color="#cef0e7"/><stop offset="1" stop-color="#9fdbca"/>
-    </linearGradient>
-    <linearGradient id="pkg-face" x2=".15" y2="1">
-      <stop stop-color="#82cdb7"/><stop offset="1" stop-color="#56ab97"/>
-    </linearGradient>
-    <linearGradient id="pkg-end" x2="0" y2="1">
-      <stop stop-color="#4baf9a"/><stop offset="1" stop-color="#328473"/>
-    </linearGradient>
-  </defs>
-  <path d="M4 12q0-1.75 1.6-2.55l13-6.3q1.4-.7 2.8 0l13 6.3Q36 10.25 36 12v15.2q0 1.7-1.55 2.5l-13 6.75q-1.45.75-2.9 0l-13-6.75Q4 28.9 4 27.2Z" fill="url(#pkg-face)" stroke="#418a7a" stroke-opacity=".68" stroke-width=".85"/>
-  <path d="m20 18 15.82-7.1.18 1.1v15.2q0 1.7-1.55 2.5l-13 6.75q-.73.38-1.45.38Z" fill="url(#pkg-end)"/>
-  <path d="m4.25 10.8 14.4 7q1.35.7 2.7 0l14.4-7q-.35-.9-1.35-1.35l-13-6.3q-1.4-.7-2.8 0l-13 6.3q-1 .45-1.35 1.35Z" fill="url(#pkg-top)"/>
-  <path d="m9.7 7.46 4.2-2.03 15.65 7.86-4.18 2.04Z" fill="#edfff8"/>
-  <path d="m25.37 15.33 4.18-2.04v6.17l-4.18 2.09Z" fill="#b5e6da"/>
-  <path d="m4.5 10.9 14.15 6.9q1.35.7 2.7 0l14.15-6.9" fill="none" stroke="#fff" stroke-opacity=".48" stroke-width=".85"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" aria-hidden="true" fill="currentColor">
+  <path d="M3 14.4V10q0-4 4.5-4h6.7c2.2 0 2.8.4 4.1 1.75l1.8 1.85c.75.8 1.45 1 2.9 1h9.5q4.5 0 4.5 3.8C36 13.3 34.7 13 32.5 13h-25C5.3 13 4 13.3 3 14.4Z"/>
+  <rect x="3" y="14.5" width="34" height="19.5" rx="4.5" opacity=".24"/>
+  <path d="m16.5 20.25-4.5 4 4.5 4m7-8 4.5 4-4.5 4" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
