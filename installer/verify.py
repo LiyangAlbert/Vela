@@ -7,7 +7,7 @@ import sys
 import zlib
 
 HERE = Path(__file__).resolve().parent
-setup = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parent.parent / "out/Vela-Setup-0.4.8-x64.exe"
+setup = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parent.parent / "out/Vela-Setup-0.4.9-x64.exe"
 
 def check(ok, what):
     if not ok:
@@ -60,14 +60,14 @@ def check_handler(inst):
     check(not any("taskkill" in s.lower() for s in strings), "no forced termination")
 
 check_handler(contents[0])
-check("0.4.8".encode("utf-16-le") in contents[0], "release version")
+check("0.4.9".encode("utf-16-le") in contents[0], "release version")
 for filename in ["Vela.exe", "NOTICE.txt"]:
     payload = (HERE.parent / "dist" / filename).read_bytes()
     check(payload in contents[1:], filename + " exact contents")
     if filename.endswith(".exe"):
         check(pe(payload) == 0x8664, "application architecture")
-        check(b"--shutdown-for-update" in payload and b"0.4.8" in payload,
-              "v0.4.8 upgrade-aware native payload (rebuild Vela.exe)")
+        check(b"--shutdown-for-update" in payload and b"0.4.9" in payload,
+              "v0.4.9 upgrade-aware native payload (rebuild Vela.exe)")
     print(f"{filename}  {len(payload)} B  {hashlib.sha256(payload).hexdigest()}")
 un = contents[-1]
 check(un[4:20] == signature, "uninstaller")

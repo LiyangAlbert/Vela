@@ -34,43 +34,42 @@
         <p><span>连接你的服务器，</span><span>部署代码，</span><span>查看实验结果。</span></p>
         <div class="cta">
           <a id="open" class="primary" href="vela://open"><i data-icon="open"></i>打开工作台</a>
-          <button id="preview"><i data-icon="play"></i>预览界面</button>
         </div>
       </div>
     </section>
-    <section class="tour" aria-label="工作台功能预览">
-      <button data-view="focuspty" aria-haspopup="dialog">
-        <i data-icon="terminal"></i>
-        <span><strong>远程终端</strong><small>通过 SSH 连接，在线调试</small></span>
-      </button>
-      <button data-view="run" aria-haspopup="dialog">
-        <i data-icon="deploy"></i>
-        <span><strong>项目部署</strong><small>管理环境，提交后台任务</small></span>
-      </button>
-      <button data-view="monitor" aria-haspopup="dialog">
-        <i data-icon="monitor"></i>
-        <span><strong>资源监控</strong><small>查看 CPU、GPU 与显存占用</small></span>
-      </button>
-    </section>
-    <section class="resources" aria-label="项目资源">
-      <button id="spec">
-        <i data-icon="doc"></i>
-        <span><strong>模型交付规范</strong><small><span>复制 ZIP 结构、</span><span>启动命令与输出约定</span></small></span>
-        <i data-icon="right"></i>
-      </button>
-      <button id="example">
-        <i data-icon="box"></i>
-        <span><strong>示例训练包</strong><small>Python 3 · CPU · 合成数据</small></span>
-        <i data-icon="save"></i>
-      </button>
-    </section>
+    <div class="content">
+      <section class="tools" aria-label="功能指南">
+        <button data-topic="0" aria-haspopup="dialog">
+          <i data-icon="terminal"></i>
+          <span><strong>远程终端<i data-icon="right"></i></strong><small>通过 SSH 连接，在线编辑与调试。</small></span>
+        </button>
+        <button data-topic="4" aria-haspopup="dialog">
+          <i data-icon="deploy"></i>
+          <span><strong>项目部署<i data-icon="right"></i></strong><small>配置运行环境，提交后台任务。</small></span>
+        </button>
+        <button data-topic="5" aria-haspopup="dialog">
+          <i data-icon="monitor"></i>
+          <span><strong>资源监控<i data-icon="right"></i></strong><small>对照多卡负载与显存变化。</small></span>
+        </button>
+      </section>
+      <section class="resources" aria-labelledby="resources-title">
+        <div>
+          <h2 id="resources-title">与大模型协作</h2>
+          <p>把交付规范发给模型，再将生成的 ZIP 拖入工作台。</p>
+        </div>
+        <div class="downloads">
+          <button id="spec" aria-haspopup="dialog"><i data-icon="doc"></i>模型交付规范<i data-icon="right"></i></button>
+          <button id="example" title="下载 Python 3 CPU 合成数据训练示例"><i data-icon="box"></i>示例训练包<i data-icon="save"></i></button>
+        </div>
+      </section>
+    </div>
   </main>
   <footer class="wrap">
     <span><i data-icon="shield"></i>SSH 凭据只在本机工作台输入</span>
     <div class="support">
-      <button id="trouble"><i data-icon="question"></i>工作台无法打开？</button>
-      <span class="sep"></span>
-      <a href="https://github.com/LiyangAlbert/Vela/releases/tag/v0.4.8" target="_blank" rel="noopener noreferrer" title="版本与校验文件">Vela 0.4.8</a>
+      <button id="trouble">工作台无法打开？</button>
+      <a id="offline" href="https://github.com/LiyangAlbert/Vela/releases/download/v@@VERSION@@/@@WEBFILE@@" download="@@WEBFILE@@"><i data-icon="file"></i>离线网页</a>
+      <a href="https://github.com/LiyangAlbert/Vela/releases/tag/v@@VERSION@@" target="_blank" rel="noopener noreferrer">Vela @@VERSION@@<i data-icon="external"></i></a>
     </div>
   </footer>
   <aside id="status" hidden>
@@ -85,7 +84,6 @@
       <div class="actions"></div>
     </div>
   </dialog>
-  <div hidden id="samples">@@SHOTS@@</div>
   @@PACK@@
   <script>@@JS@@</script>
 </body>

@@ -1,6 +1,6 @@
 # Run only in a clean disposable x64 Windows 10/11 user profile.
 $ErrorActionPreference = 'Stop'
-$installer = (Resolve-Path (Join-Path $PSScriptRoot '..\..\out\Vela-Setup-0.4.8-x64.exe')).Path
+$installer = (Resolve-Path (Join-Path $PSScriptRoot '..\..\out\Vela-Setup-0.4.9-x64.exe')).Path
 $dir = Join-Path $env:LOCALAPPDATA 'Programs\Vela'
 $app = Join-Path $dir 'Vela.exe'
 $config = Join-Path $env:APPDATA 'Vela'
@@ -22,7 +22,7 @@ function Assert-VelaInstall {
     $code = Invoke-VelaSetup
     if ($code -ne 0) { throw "Setup exited with $code" }
     $reg = Get-ItemProperty -LiteralPath $key
-    if ($reg.DisplayVersion -ne '0.4.8' -or $reg.InstallLocation -ne $dir -or $reg.SupportsUpdateShutdown -ne 1) {
+    if ($reg.DisplayVersion -ne '0.4.9' -or $reg.InstallLocation -ne $dir -or $reg.SupportsUpdateShutdown -ne 1) {
         throw 'Incorrect uninstall or update registration'
     }
     foreach ($name in @('Vela.exe', 'NOTICE.txt')) {

@@ -6,20 +6,19 @@ const ico={
   windows:'<path fill="currentColor" stroke="none" d="M1.8 4 10.7 2.7V11H1.8Zm10.3-1.5L22.2 1V11H12.1ZM1.8 12.5h8.9v8.8L1.8 20Zm10.3 0h10.1V23l-10.1-1.5Z"/>',
   github:'<path fill="currentColor" stroke="none" d="M12 1a11 11 0 0 0-3.48 21.43c.55.1.75-.24.75-.53v-2.05c-3.06.66-3.7-1.3-3.7-1.3-.5-1.27-1.22-1.6-1.22-1.6-.99-.69.08-.67.08-.67 1.1.08 1.68 1.14 1.68 1.14.98 1.68 2.57 1.19 3.2.91.1-.71.39-1.19.7-1.46-2.44-.28-5.01-1.22-5.01-5.44 0-1.2.43-2.19 1.14-2.96-.12-.28-.5-1.4.11-2.92 0 0 .93-.3 3.03 1.13a10.5 10.5 0 0 1 5.52 0c2.1-1.43 3.02-1.13 3.02-1.13.61 1.52.23 2.64.11 2.92.71.77 1.14 1.76 1.14 2.96 0 4.23-2.57 5.16-5.02 5.43.4.34.75 1.01.75 2.04v3c0 .3.2.64.76.53A11 11 0 0 0 12 1Z"/>',
   open:marks.SquareTerminal,
-  down:'<path d="m6 9 6 6 6-6"/>',
   book:'<path d="M12 6.3C9.6 4.4 5.2 4 2.5 4.9v14.2c3.5-1.1 7-.4 9.5 1.3 2.5-1.7 6-2.4 9.5-1.3V4.9C18.8 4 14.4 4.4 12 6.3Zm0 0v14" stroke-width="1.6"/>',
-  play:'<circle cx="12" cy="12" r="9.3"/><path d="M10 8.75Q10 8 10.7 8.4l5.2 3.1q.8.5 0 1l-5.2 3.1q-.7.4-.7-.4Z" stroke="none" fill="currentColor"/>',
   save:'<path d="M3 15.5v2.8Q3 21 5.7 21h12.6q2.7 0 2.7-2.7v-2.8M12 3v12m-5-5 5 5 5-5"/>',
   shield:'<path d="M12 2Q9 4 4 5v6q0 7 8 11 8-4 8-11V5q-5-1-8-3Zm-3.6 9.4 2.5 2.5 4.9-5"/>',
+  external:'<path d="M6 18 18 6M7 6h11v11"/>',
+  file:'<path d="M14 2.8H6a2 2 0 0 0-2 2v14.4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M12 11v7m-3-3 3 3 3-3"/>',
   right:'<path d="m9 5.5 6.5 6.5L9 18.5"/>',
-  left:'<path d="m15 5.5-6.5 6.5 6.5 6.5"/>',
   cancel:'<path d="M5 5 19 19M19 5 5 19"/>',
-  question:'<circle cx="12" cy="12" r="9.3"/><path d="M9.3 9a2.8 2.8 0 1 1 4.2 2.6q-1.5.8-1.5 2m0 3h.01"/>',
   sun:marks.Sun,moon:marks.Moon
 }
 const icon=name=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+ico[name]+'</svg>'
 for(const el of document.querySelectorAll('[data-icon]:empty')) el.innerHTML=icon(el.dataset.icon)
 
+if($('#pack'))$('#offline').hidden=true
 const root=document.documentElement
 const canvas=$('.hero canvas')
 const modeKey='vela.entry.appearance',systemTheme=matchMedia('(prefers-color-scheme: dark)')
@@ -81,63 +80,8 @@ $('#close').onclick=dismiss
 dialog.onclick=e=>{if(e.target===dialog)dismiss()}
 dialog.onclose=()=>{
   if(dialog.open)return
-  dialog.onkeydown=null
   $('#body').replaceChildren()
   $('.actions').replaceChildren()
-}
-
-$('#preview').onclick=()=>preview()
-for(const btn of document.querySelectorAll('[data-view]')){
-  btn.onclick=()=>preview(btn.dataset.view)
-}
-function preview(start){
-  const screens={light:'工作台',password:'密码登录','hosts-night':'管理服务器',git:'版本管理','files-day':'文件与代码','files-night':'深色文件',focus:'专注模式',focusdark:'深色专注',focuspty:'交互终端',run:'运行命令',night:'夜间模式',terminal:'终端面板',env:'运行环境',projects:'项目目录',monitor:'八卡监控'}
-  const assets=JSON.parse($('#samples').textContent)
-  const keys=Object.keys(screens)
-  show('界面预览',`
-    <div class="viewport">
-      <button id="zoom" aria-label="放大截图" aria-pressed="false"><img id="screen" alt=""></button>
-    </div>
-    <div class="caption">
-      <div class="pager">
-        <button id="prev" class="round" aria-label="上一张"><i>${icon('left')}</i></button>
-        <div class="viewPicker"><select aria-label="选择工作台界面"></select><i>${icon('down')}</i></div>
-        <button id="next" class="round" aria-label="下一张"><i>${icon('right')}</i></button>
-      </div>
-      <span>截图中的服务器与训练记录均为模拟数据</span>
-    </div>`,[],'gallery')
-  const list=$('.pager select'),pic=$('#screen')
-  keys.forEach((k,i)=>list.add(new Option((i+1)+' / '+keys.length+'　'+screens[k],k)))
-  const viewport=$('.viewport'),zoom=$('#zoom')
-  function magnify(on){
-    zoom.setAttribute('aria-pressed',String(on))
-    zoom.setAttribute('aria-label',on?'还原截图':'放大截图')
-    if(!on)viewport.scrollTo(0,0)
-  }
-  zoom.onclick=e=>{
-    if(zoom.getAttribute('aria-pressed')==='true')return magnify(false)
-    const pos=pic.getBoundingClientRect()
-    const cx=e.detail?(e.clientX-pos.left)/pos.width:.5
-    const cy=e.detail?(e.clientY-pos.top)/pos.height:.5
-    magnify(true)
-    viewport.scrollTo(cx*pic.clientWidth-viewport.clientWidth/2,cy*pic.clientHeight-viewport.clientHeight/2)
-  }
-  function select(key){
-    magnify(false)
-    list.value=key
-    pic.alt='Vela · '+screens[key]
-    pic.src=assets[key]
-  }
-  const step=delta=>select(keys[(list.selectedIndex+delta+keys.length)%keys.length])
-  list.onchange=()=>select(list.value)
-  $('#prev').onclick=()=>step(-1)
-  $('#next').onclick=()=>step(1)
-  dialog.onkeydown=e=>{
-    if(e.target===list || !['ArrowLeft','ArrowRight'].includes(e.key))return
-    e.preventDefault()
-    step(e.key==='ArrowLeft'?-1:1)
-  }
-  select(start || (root.dataset.theme==='dark'?'night':'light'))
 }
 
 function useFile(blob,name){
@@ -161,7 +105,7 @@ function launch(){
   $('#status').hidden=false
   timer=setTimeout(()=>{
     $('#launchStatus').textContent='工作台没有打开？'
-    $('#tip').textContent='首次使用请安装离线包。已安装可从 Windows 开始菜单启动。'
+    $('#tip').textContent='首次使用请安装 Windows 版 Vela。已安装可从 Windows 开始菜单启动。'
     $('#missing').hidden=false
   },2300)
 }
@@ -196,34 +140,36 @@ async function installer(b){
 function updates(){
   hideStatus()
   show('安装与更新',`
-    <h3>Vela 0.4.8 · Windows 10 / 11 x64</h3>
-    <p>首次使用请安装离线包，再返回这里打开工作台。已安装 0.4.8 的用户可以直接打开。</p>
+    <h3>Vela ${VERSION} · Windows 10 / 11 x64</h3>
+    <p>首次使用请下载安装包，安装后再返回这里打开工作台。新版资源监控支持同步查看 GPU 利用率和显存趋势。</p>
     <h3>从旧版升级</h3>
     <p>保存编辑、结束文件传输并退出旧版 Vela。运行安装包即可覆盖安装，保留连接配置和主机指纹。</p>
     <details><summary>查看安装包 SHA-256</summary><code>${DIGEST}</code></details>
     <small>本页会在下载前核对安装包。此版本尚未进行 Windows 代码签名，请确认来源可信。</small>
     <small id="verify" role="status"></small>`,
-    [action('打开工作台',reopen),action('下载离线包 · '+(SIZE/1048576).toFixed(2)+' MiB',installer,'primary')])
+    [action('打开工作台',reopen),action('下载安装包 · '+(SIZE/1048576).toFixed(2)+' MiB',installer,'primary')])
 }
 $('#updates').onclick=updates
 $('#missing').onclick=updates
 
 function guide(topic=0){
   const chapters=[
-    ['连接服务器','在 Windows 上安装并打开 Vela，添加 SSH 主机、用户名和可写的项目目录。首次登录请向管理员核对主机指纹。服务器需支持 SSH，文件传输和 ZIP 部署还需启用 SFTP。'],
+    ['连接服务器与使用终端','在 Windows 上安装并打开 Vela，添加 SSH 主机、用户名和可写的项目目录。首次登录请向管理员核对主机指纹。服务器需支持 SSH，文件传输和 ZIP 部署还需启用 SFTP。连接后，从「文件与代码」编辑文件，在「项目终端」中运行调试命令。'],
     ['保存与清除密码','在个人 Windows 账户的密码登录页勾选「记住密码」。登录成功后，密码保存在本机的 Windows 凭据管理器中。可在同一处清除，移除服务器记录也会清除对应密码。卸载前请单独清除。私钥与私钥口令仅供本次连接使用。'],
     ['准备项目环境','在「运行环境」中选择已有 Conda 或 venv 环境，或为项目安装基础环境、科学计算或 MVML 训练依赖。'],
     ['把项目交给模型','在已连接的工作台点击「复制项目说明」。分享前核对路径和环境，可在自定义说明中隐藏路径。把模型返回的完整 ZIP 拖入工作台，审核源码与命令后再部署。通过「运行记录」查看日志、图表并复制反馈。'],
-    ['后台运行与调试','在工作台的「运行命令」或「专注模式」核对命令、目录和环境，按 Ctrl + Enter 提交。确认服务器已启动后台任务后可断开，重连同一项目即可查看记录。交互终端适合调试，断连可能结束前台进程。'],
-    ['工作台无法打开？','请确认本机已安装 Windows x64 离线包，并允许浏览器打开 vela://open 链接。若浏览器阻止唤起，可从 Windows 开始菜单打开 Vela。找不到应用时，请重新安装。']
+    ['部署与后台运行','确认运行环境后，在「模型协作」中拖入项目 ZIP，审核文件和启动命令，再点击「部署并运行」。也可在「专注模式」核对命令、目录和环境，按 Ctrl + Enter 提交后台任务。确认服务器已启动后台任务后可断开，重连同一项目即可查看记录。交互终端适合调试，断连可能结束前台进程。'],
+    ['查看资源监控','从侧栏打开「资源监控」，选择最近 15、30 或 60 次采样。点击设备展开利用率和显存曲线，移动鼠标或用方向键对照同一时刻的读数。虚线表示没有采样数据，较长的采样间隔会压缩显示。'],
+    ['工作台无法打开？','请确认本机已安装 Windows x64 版 Vela，并允许浏览器打开 vela://open 链接。若浏览器阻止唤起，可从 Windows 开始菜单打开 Vela。找不到应用时，请重新安装。']
   ]
   show('使用指南',chapters.map(([name,body],i)=>
     `<details ${i===topic?'open':''}><summary>${name}</summary><p>${body}</p></details>`).join(''),
     [action('安装与更新',updates),action('打开工作台',reopen,'primary')])
-  if(topic)$('#body').scrollTop=$('#body').scrollHeight
+  if(topic)$('#body details[open]').scrollIntoView({block:'nearest'})
 }
 $('#help').onclick=()=>guide()
-$('#trouble').onclick=()=>guide(5)
+$('#trouble').onclick=()=>guide(6)
+for(const entry of document.querySelectorAll('[data-topic]'))entry.onclick=()=>guide(Number(entry.dataset.topic))
 $('#spec').onclick=()=>{
   const rules=RULES
   show('模型交付规范',`

@@ -1,21 +1,28 @@
 // Run after build.mjs. Neither the installer nor the bundled script is executed.
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
-import {readFileSync} from 'node:fs'
+import {readFileSync, readdirSync} from 'node:fs'
 
 const read = (path, encoding) => readFileSync(new URL(path, import.meta.url), encoding)
 const sha = (data, encoding = 'hex') => createHash('sha256').update(data).digest(encoding)
-const setup = 'Vela-Setup-0.4.8-x64.exe'
+const {version} = JSON.parse(read('../package.json', 'utf8'))
+const setup = `Vela-Setup-${version}-x64.exe`
+const webfile = `Vela-Web-${version}.html`
+const files = readdirSync(new URL('dist/', import.meta.url))
+assert.deepEqual(files.filter(name => /^Vela-Setup-.*\.exe$/i.test(name)), [setup], 'Outdated installer in dist')
+assert(!files.includes('shots'), 'Preview directory left in dist')
 const exe = read('../../out/' + setup)
 const web = read('dist/index.html', 'utf8')
-const local = read('../../out/Vela-Web-0.4.8-r7.html', 'utf8')
+const local = read('../../out/' + webfile, 'utf8')
 assert(read('dist/' + setup).equals(exe), 'Installer copy differs from build output')
 
 const scripts = [...web.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
 assert.equal(scripts.length, 1)
 const js = scripts[0][1]
-// A constant esbuild override once removed the painter's runtime theme check.
-assert(js.includes('document.documentElement.dataset.theme') && web.includes('radial-gradient('), 'Missing adaptive ribbon artwork')
+assert(js.includes('dataset.theme') && /data-theme=["']?dark/.test(web), 'Missing adaptive theme')
+assert(/<canvas\b|<svg\b[^>]*>[\s\S]*?<(?:linear|radial)Gradient\b/i.test(web), 'Missing ribbon artwork')
+assert(!/预览界面|界面预览|截图|gallery|shots\/|data-view=|id=["'](?:preview|samples)["']|data:image\/png;base64,/i.test(web), 'Preview UI or screenshots found')
+assert(web.includes('v' + version) || web.includes('Vela ' + version), 'Missing release version')
 assert(!/代码包检查|试用示例|<input\b[^>]*type="file"|ondragover|ondrop|ZIP 结构不完整/.test(web), 'Portal contains an upload or archive check')
 assert(web.includes('vela://open') && web.includes('## 交付给 Vela'), 'Launch link or handoff rules missing')
 assert(js.includes(sha(exe)) && js.includes(setup), 'Installer name or digest missing')
@@ -39,21 +46,9 @@ for (const name of ['terminal', 'deploy', 'monitor', 'doc', 'box']) {
   }
 }
 
-const samples = web.match(/<div\b[^>]*\bid="samples"[^>]*>([^<]+)<\/div>/)?.[1]
-assert(samples, 'Missing preview manifest')
-const shots = Object.entries(JSON.parse(samples))
-assert.equal(shots.length, 15)
-const embedded = {}
-for (const [id, path] of shots) {
-  assert(/^[a-z0-9-]+$/.test(id) && path === `shots/${id}.png`, 'Unexpected preview path')
-  const png = read('src/' + path)
-  assert(read('dist/' + path).equals(png), 'Preview differs from source: ' + id)
-  embedded[id] = 'data:image/png;base64,' + png.toString('base64')
-}
-
-// The two pages may differ only in network permissions, images and installer.
-const expected = web.replace("connect-src 'self'", "connect-src 'none'").replace(samples, JSON.stringify(embedded))
+// Only network policy and the bundled installer differ between the two pages.
+const expected = web.replace("connect-src 'self'", "connect-src 'none'")
 const pack = '<div id="pack" hidden>' + exe.toString('base64') + '</div>'
 assert(local.includes(pack), 'Wrong offline installer')
 assert(local.replace(pack, '') === expected, 'Offline page differs from the verified web build')
-console.log(`Verified CSP, installer, sample ZIP and ${shots.length} previews. Offline SHA-256: ${sha(local)}`)
+console.log(`Verified Vela ${version} CSP, installer, sample ZIP and matching pages. Offline SHA-256: ${sha(local)}`)

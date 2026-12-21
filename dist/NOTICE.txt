@@ -1,4 +1,4 @@
-Vela 0.4.8 · Third-party notices
+Vela 0.4.9 · Third-party notices
 
 
 lucide 0.468.0 · ISC

@@ -43,17 +43,61 @@ export function sortedRows(list,key,ascending){
     return (known(a[key])?(a[key]-b[key])*(ascending?1:-1):0)||a.index-b.index
   })
 }
-export function segments(samples,values,width,height){
+export const pollMs=8500
+const gapMs=16000
+// Keep real sampling intervals, but break and compress long pauses. The UI
+// marks those spans and reports the original timestamps, never invented values.
+export function timeline(samples){
+  const gaps=[]
+  let elapsed=0
+  const offsets=samples.map(({ts},i)=>{
+    if(i){
+      const dt=ts-samples[i-1].ts
+      if(dt>gapMs)gaps.push(i)
+      elapsed+=dt>gapMs?pollMs*1.5:Math.max(1,dt)
+    }
+    return elapsed
+  })
+  return {x:offsets.map(t=>elapsed?100*t/elapsed:100),gaps}
+}
+
+export function segments(samples,values,width,height,positions){
   const start=samples[0]?.ts,end=samples.at(-1)?.ts,groups=[]
   let prev
   for(let i=0;i<samples.length;i++){
     const t=samples[i].ts,v=values[i]
     if(!known(v)){prev=undefined;continue}
-    if(prev===undefined||t-prev>16000)groups.push([])
-    const x=end>start?2+(width-4)*(t-start)/(end-start):width-2
-    const y=height-3-Math.max(0,Math.min(v,100))*(height-6)/100
-    groups.at(-1).push([+x.toFixed(2),+y.toFixed(2),i])
+    if(prev===undefined||t-prev>gapMs)groups.push([])
+    const x=positions?positions[i]:end>start?2+(width-4)*(t-start)/(end-start):width-2
+    const pct=Math.max(0,Math.min(v,100))
+    const y=positions?100-pct:height-3-pct*(height-6)/100
+    groups.at(-1).push([positions?x:+x.toFixed(2),+y.toFixed(2),i])
     prev=t
   }
   return groups
+}
+
+// Shape-preserving cubic Hermite interpolation. Horizontal tangents at extrema
+// and bounded controls keep every span between its two measured values.
+export function smoothPath(points){
+  if(points.length<2)return ''
+  const fmt=n=>+n.toFixed(4)
+  const xy=([x,y])=>fmt(x)+','+fmt(y)
+  let path='M'+xy(points[0])
+  if(points.length===2)return path+' L'+xy(points[1])
+  const slopes=points.slice(1).map(([x,y],i)=>{
+    const [px,py]=points[i]
+    return x>px?(y-py)/(x-px):0
+  })
+  const tangent=i=>{
+    if(!i)return slopes[0]
+    if(i===slopes.length)return slopes[i-1]
+    const a=slopes[i-1],b=slopes[i]
+    return a*b>0?2*a*b/(a+b):0
+  }
+  for(let i=1;i<points.length;i++){
+    const [x0,y0]=points[i-1],[x1,y1]=points[i],dx=(x1-x0)/3
+    path+=' C'+xy([x0+dx,y0+dx*tangent(i-1)])+' '+xy([x1-dx,y1-dx*tangent(i)])+' '+xy(points[i])
+  }
+  return path
 }

@@ -9,6 +9,7 @@ import {themeControl,themePicker,loadAppearance} from './appearance.js'
 import {connectionSheet} from './login.js'
 import {$,$$,ic,btn,act,actions,copy,esc,toast,fail,busy,top,close,modal,decide,input,area,empty,pageTitle,api,save,store,up,scoped,need,state as s,join,base,bytes} from './ui.js'
 import {probe} from './flow.js'
+import {pollMs} from './metrics.js'
 import {paintSail} from './sail.js'
 import {renderFiles,dirty,resetEditor} from './files.js'
 import {shutdownTerm,hasTerminal} from './term.js'
@@ -272,7 +273,7 @@ actions.setRoot=async(_,path,{create=false,from=null,form=null}={})=>{
 }
 actions.releases=async()=>{if(!need())return;const path=join(s.root,'.vela/releases'),st=await api('stat',{path});if(!st?.dir){toast('此项目还没有部署版本');return}await act('browse',path)}
 actions.options=()=>{
- const d=modal('工作台设置',`<div class="stack"><div class="spread"><div class="row"><img width="38" src="/vela.png" alt=""><div><h3>Vela</h3><div class="hint">Windows x64 · 0.4.8</div></div></div>${btn('help','CircleHelp','使用指南','sm')}</div><label>外观${themePicker()}</label>${on()?area('projectRules','给模型的项目规范',s.p.rules,4,'例如：保留既有划分，代码支持 CPU 与 CUDA。')+'<div class="hint">仅保存在此设备，请勿写入密钥。</div>':''}
+ const d=modal('工作台设置',`<div class="stack"><div class="spread"><div class="row"><img width="38" src="/vela.png" alt=""><div><h3>Vela</h3><div class="hint">Windows x64 · 0.4.9</div></div></div>${btn('help','CircleHelp','使用指南','sm')}</div><label>外观${themePicker()}</label>${on()?area('projectRules','给模型的项目规范',s.p.rules,4,'例如：保留既有划分，代码支持 CPU 与 CUDA。')+'<div class="hint">仅保存在此设备，请勿写入密钥。</div>':''}
  <label class="toggle-row"><span>自动刷新资源与运行日志</span><input id="poll" type="checkbox" role="switch" ${s.paused?'':'checked'}></label>
  <div class="note">本机服务仅监听 127.0.0.1。服务器资料与项目规范存放在当前用户的 %APPDATA%\\Vela 目录。可在连接窗口记住或清除本机密码。退出后连接关闭。</div></div>`,btn('quit','Power','退出 Vela','ghost')+'<div class="spacer"></div>'+btn('saveOpts','Check','完成','dark'))
  $('[data-act=saveOpts]',d).onclick=async()=>{s.paused=!$('#poll',d).checked;if(on()){s.p.rules=$('#projectRules',d).value.slice(0,6000);await save().catch(fail)}close(d);if(s.page==='monitor')renderMonitor();toast('设置已应用')}
@@ -333,7 +334,15 @@ async function boot(){
  if(on()){readStats();if(!['focus','jobs'].includes(s.page))refreshJobs().catch(fail)}
  let warned=false
  setInterval(()=>api('health').then(()=>warned=false).catch(e=>{if(!warned){warned=true;fail(e)}}),15000)
- setInterval(()=>{if(on()&&!s.paused&&!document.hidden){readStats()}},8500)
+ const pollStats=()=>{if(on()&&!s.paused&&!document.hidden)readStats()}
+ let statsTimer=setInterval(pollStats,pollMs)
+ document.addEventListener('visibilitychange',()=>{
+   if(document.hidden||!on()||s.paused)return
+   if(Date.now()-(s.sample.at(-1)?.ts||0)<pollMs)return
+   clearInterval(statsTimer)
+   pollStats()
+   statsTimer=setInterval(pollStats,pollMs)
+ })
  let lastList=Date.now()
  setInterval(()=>{if(on()&&!s.paused&&!document.hidden&&(s.jobs.some(j=>j.status==='running')||s.page==='jobs'||(['home','focus'].includes(s.page)&&Date.now()-lastList>24000))){lastList=Date.now();refreshJobs().catch(()=>{})}},3300)
 }

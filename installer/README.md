@@ -8,7 +8,7 @@
 
 ## 构建
 
-从仓库根目录执行。需要 Node.js 22+、Go 1.26、Python 3 和 NSIS 3.11。产物位于 `../out/Vela-Setup-0.4.8-x64.exe`。
+从仓库根目录执行。需要 Node.js 22+、Go 1.26、Python 3 和 NSIS 3.11。产物位于 `../out/Vela-Setup-0.4.9-x64.exe`。
 
 ### Linux x64
 
