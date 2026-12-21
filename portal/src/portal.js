@@ -1,15 +1,18 @@
-import {unpack,contextText} from '../../web/capsule.js'
-import {runtimeContract} from '../../web/runtime.js'
+import {paintSail} from '../../web/sail.js'
 import {marks} from '../../web/marks.js'
 
 const $=q=>document.querySelector(q)
 const ico={
-  windows:'<path fill="currentColor" stroke="none" d="M2 2h9.3v9.3H2zm10.7 0H22v9.3h-9.3zM2 12.7h9.3V22H2zm10.7 0H22V22h-9.3z"/>',
-  box:marks.PackageOpen,
+  windows:'<path fill="currentColor" stroke="none" d="M1.8 4 10.7 2.7V11H1.8Zm10.3-1.5L22.2 1V11H12.1ZM1.8 12.5h8.9v8.8L1.8 20Zm10.3 0h10.1V23l-10.1-1.5Z"/>',
+  github:'<path fill="currentColor" stroke="none" d="M12 1a11 11 0 0 0-3.48 21.43c.55.1.75-.24.75-.53v-2.05c-3.06.66-3.7-1.3-3.7-1.3-.5-1.27-1.22-1.6-1.22-1.6-.99-.69.08-.67.08-.67 1.1.08 1.68 1.14 1.68 1.14.98 1.68 2.57 1.19 3.2.91.1-.71.39-1.19.7-1.46-2.44-.28-5.01-1.22-5.01-5.44 0-1.2.43-2.19 1.14-2.96-.12-.28-.5-1.4.11-2.92 0 0 .93-.3 3.03 1.13a10.5 10.5 0 0 1 5.52 0c2.1-1.43 3.02-1.13 3.02-1.13.61 1.52.23 2.64.11 2.92.71.77 1.14 1.76 1.14 2.96 0 4.23-2.57 5.16-5.02 5.43.4.34.75 1.01.75 2.04v3c0 .3.2.64.76.53A11 11 0 0 0 12 1Z"/>',
+  terminal:'<g stroke-width="1.55"><rect x="2.2" y="3.8" width="19.6" height="16.4" rx="3.6" fill="currentColor" fill-opacity=".07"/><path d="M6.5 8.9 10 12l-3.5 3.1m6.1.4h4.9" stroke-width="1.8"/></g>',
+  deploy:'<g stroke-width="1.55"><path fill="currentColor" fill-opacity=".1" d="M11 2.55q1-.5 2 0L21 7q.94.5 0 1.02l-8 4.43q-1 .5-2 0L3 8.02Q2 7.5 3 7Z"/><path d="m2.5 12 8.5 4.7q1 .5 2 0l8.5-4.7m-19 4.4 8.5 4.7q1 .5 2 0l8.5-4.7"/></g>',
+  monitor:'<g stroke-width="1.55"><rect x="2.15" y="3.4" width="19.7" height="14.65" rx="3" fill="currentColor" fill-opacity=".07"/><path d="M5.4 11.9H8l2.2-4.8 3.35 7 2.25-4.3 1.05 2.1h1.75M12 18v3m-4.5 0h9"/></g>',
+  box:'<g stroke-width="1.55"><path d="M12 2 2.8 7v10l9.2 5 9.2-5V7L12 2Z" fill="currentColor" fill-opacity=".06"/><path d="M3 7.2 12 12l9-4.8M12 12v9.5M7.5 4.5l9.1 5v3.4"/></g>',
   doc:'<path fill="currentColor" fill-opacity=".08" d="M7 2.8h7l5.5 5.5v10.5a2.4 2.4 0 0 1-2.4 2.4H7a2.4 2.4 0 0 1-2.4-2.4V5.2A2.4 2.4 0 0 1 7 2.8Z"/><path d="M13.7 3.3V7q0 1.5 1.5 1.5h3.6M8.4 12.2h7.2m-7.2 4h4.8"/>',
   open:marks.SquareTerminal,
   down:'<path d="m6 9 6 6 6-6"/>',
-  book:'<path d="M12 6Q7 3 2.5 4.7v14.5Q7 17.5 12 20.4q5-2.9 9.5-1.2V4.7Q17 3 12 6Zm0 0v14"/>',
+  book:'<path d="M12 6.3C9.6 4.4 5.2 4 2.5 4.9v14.2c3.5-1.1 7-.4 9.5 1.3 2.5-1.7 6-2.4 9.5-1.3V4.9C18.8 4 14.4 4.4 12 6.3Zm0 0v14" stroke-width="1.6"/>',
   play:'<circle cx="12" cy="12" r="9.3"/><path d="M10 8.75Q10 8 10.7 8.4l5.2 3.1q.8.5 0 1l-5.2 3.1q-.7.4-.7-.4Z" stroke="none" fill="currentColor"/>',
   save:'<path d="M3 15.5v2.8Q3 21 5.7 21h12.6q2.7 0 2.7-2.7v-2.8M12 3v12m-5-5 5 5 5-5"/>',
   shield:'<path d="M12 2Q9 4 4 5v6q0 7 8 11 8-4 8-11V5q-5-1-8-3Zm-3.6 9.4 2.5 2.5 4.9-5"/>',
@@ -41,6 +44,22 @@ $('#mode').onclick=()=>{
   try{localStorage.setItem(modeKey,pref)}catch{}
 }
 
+// Repaint only when the hero actually changes size, including late font loads.
+const canvas=$('.hero canvas')
+let paintTimer
+function renderRibbons(){
+  if(!canvas.getContext('2d'))return
+  paintSail(canvas)
+}
+renderRibbons()
+new ResizeObserver(()=>{
+  clearTimeout(paintTimer)
+  paintTimer=setTimeout(()=>{
+    const rect=canvas.getBoundingClientRect()
+    if(canvas.width!==Math.ceil(Math.min(2400,rect.width*2)) || canvas.height!==Math.ceil(rect.height*2))renderRibbons()
+  },120)
+}).observe($('.hero'))
+
 const dialog=$('dialog')
 const action=(name,fn,kind='soft')=>{
   const b=document.createElement('button')
@@ -69,7 +88,11 @@ dialog.onclose=()=>{
   $('.actions').replaceChildren()
 }
 
-$('#preview').onclick=()=>{
+$('#preview').onclick=()=>preview()
+for(const btn of document.querySelectorAll('[data-view]')){
+  btn.onclick=()=>preview(btn.dataset.view)
+}
+function preview(start){
   const screens={light:'工作台',password:'密码登录','hosts-night':'管理服务器',git:'版本管理','files-day':'文件与代码','files-night':'深色文件',focus:'专注模式',focusdark:'深色专注',focuspty:'交互终端',run:'运行命令',night:'夜间模式',terminal:'终端面板',env:'运行环境',projects:'项目目录',monitor:'八卡监控'}
   const assets=JSON.parse($('#samples').textContent)
   const keys=Object.keys(screens)
@@ -116,7 +139,7 @@ $('#preview').onclick=()=>{
     e.preventDefault()
     step(e.key==='ArrowLeft'?-1:1)
   }
-  select(root.dataset.theme==='dark'?'night':'light')
+  select(start || (root.dataset.theme==='dark'?'night':'light'))
 }
 
 function useFile(blob,name){
@@ -204,8 +227,7 @@ function guide(topic=0){
 $('#help').onclick=()=>guide()
 $('#trouble').onclick=()=>guide(5)
 $('#spec').onclick=()=>{
-  const draft=contextText({contract:runtimeContract})
-  const rules=draft.slice(draft.indexOf('## 交付给 Vela'))
+  const rules=RULES
   show('模型交付规范',`
     <p>本页提供通用规范。要附上当前项目目录和运行环境，请连接服务器后在工作台点击「复制项目说明」。</p>
     <h3>交付一个完整的 ZIP</h3>
@@ -238,65 +260,4 @@ $('#spec').onclick=()=>{
   $('#rules').textContent=rules
 }
 
-const picker=$('#archive'),drop=$('#drop'),area=$('#result')
 $('#example').onclick=downloadZip
-$('#try').onclick=()=>inspect(new File([zipBytes()],'Vela-Quickstart.zip'))
-drop.onclick=()=>picker.click()
-picker.onchange=()=>{
-  const f=picker.files?.[0]
-  picker.value=''
-  if(f)inspect(f)
-}
-let drag
-document.ondragover=e=>{
-  e.preventDefault()
-  if(dialog.open||!e.dataTransfer.types.includes('Files'))return
-  document.body.classList.add('over')
-  clearTimeout(drag)
-  drag=setTimeout(()=>document.body.classList.remove('over'),200)
-}
-document.ondrop=e=>{
-  e.preventDefault()
-  document.body.classList.remove('over')
-  if(dialog.open||!e.dataTransfer.types.includes('Files'))return
-  inspect(e.dataTransfer.files.length===1?e.dataTransfer.files[0]:null)
-}
-function reset(){
-  area.hidden=true
-  drop.hidden=false
-  area.replaceChildren()
-  drop.focus({preventScroll:true})
-}
-let inspecting=false
-async function inspect(file){
-  if(inspecting)return
-  inspecting=true
-  drop.hidden=true
-  area.className=''
-  area.hidden=false
-  area.textContent='正在本地检查 ZIP…'
-  const head=document.createElement('strong'),note=document.createElement('small')
-  const controls=document.createElement('div')
-  controls.className='resultActions'
-  try{
-    if(!file||!file.name.toLowerCase().endsWith('.zip'))throw Error('请一次选择一个 ZIP 文件。')
-    if(file.size>64*1024*1024)throw Error('文件超过 64 MiB，请将数据与权重分开上传。')
-    const pkg=await unpack(new Uint8Array(await file.arrayBuffer()))
-    const manifest=pkg.files.some(x=>x.path==='vela.json')
-    head.textContent='结构检查通过 · '+pkg.files.length+' 个文件'
-    const name=document.createElement('small')
-    name.textContent=file.name
-    name.className='filename'
-    const code=document.createElement('code')
-    code.textContent=pkg.cmd||'未识别入口命令'
-    note.textContent=(manifest?'已找到 vela.json。':'建议在根目录添加 vela.json。')+'请在工作台重新选择该 ZIP，审核源码和命令后再部署。'
-    controls.append(action('打开工作台',reopen,'link'),action('重新检查',reset,'link'))
-    area.replaceChildren(head,name,code,note,controls)
-  }catch(err){
-    area.className='error'
-    head.textContent='无法使用此代码包'
-    note.textContent=err.message||'请检查文件格式或改用示例。'
-    controls.append(action('重新选择',()=>picker.click(),'link'),action('返回',reset,'link'))
-    area.replaceChildren(head,note,controls)
-  }finally{inspecting=false}
-}

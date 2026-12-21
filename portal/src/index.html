@@ -6,6 +6,10 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="@@CSP@@">
   <title>Vela · 远程工作台</title>
+  <meta name="theme-color" content="#243248">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Vela · 远程工作台">
+  <meta property="og:description" content="连接你的服务器，部署代码，查看实验结果。">
   <meta name="description" content="在 Windows 上通过 SSH 连接服务器，管理项目环境、部署代码、查看实验结果。">
   <link rel="icon" href="@@ICON@@">
   <style>@@CSS@@</style>
@@ -17,69 +21,57 @@
       <button id="help"><i data-icon="book"></i>使用指南</button>
       <button id="updates"><i data-icon="save"></i>安装与更新</button>
       <span class="sep"></span>
+      <a class="round github" href="https://github.com/LiyangAlbert/Vela" target="_blank" rel="noopener noreferrer" aria-label="GitHub 仓库" title="GitHub 仓库"><i data-icon="github"></i></a>
       <button id="mode" class="round" aria-label="切换主题"></button>
     </nav>
   </header>
   <main class="wrap">
     <section class="hero" aria-labelledby="heading">
+      <canvas aria-hidden="true"></canvas>
       <div class="intro">
-        <div class="version"><i data-icon="windows"></i>Windows x64 <span></span> v0.4.8</div>
+        <div class="version"><i data-icon="windows"></i>Windows x64</div>
         <h1 id="heading">远程工作台</h1>
-        <p>连接服务器，部署代码，跟踪实验进度。</p>
+        <p>连接你的服务器，部署代码，<span>查看实验结果。</span></p>
         <div class="cta">
           <a id="open" class="primary" href="vela://open"><i data-icon="open"></i>打开工作台</a>
-          <button id="preview" class="soft"><i data-icon="play"></i>界面预览</button>
+          <button id="preview"><i data-icon="play"></i>预览界面</button>
         </div>
       </div>
-      <div class="art" aria-hidden="true">@@SAIL@@</div>
     </section>
-    <div class="tools">
-      <section class="check" aria-labelledby="ziptitle">
-        <div class="heading"><h2 id="ziptitle">代码包检查</h2><button class="link" id="try">试用示例</button></div>
-        <input type="file" accept=".zip,application/zip" id="archive" hidden>
-        <button type="button" id="drop">
-          <svg class="folder" width="74" height="62" viewBox="0 0 84 72" fill="none" aria-hidden="true">
-            <defs>
-              <linearGradient id="back" x2=".1" y2="1"><stop stop-color="#83b4ff"/><stop offset="1" stop-color="#4474cd"/></linearGradient>
-              <linearGradient id="front" x2="0" y2="1"><stop stop-color="#cde4ff"/><stop offset=".46" stop-color="#b2d4ff"/><stop offset="1" stop-color="#8ebaff"/></linearGradient>
-              <linearGradient id="paper" x2=".2" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#e5efff"/></linearGradient>
-            </defs>
-            <g transform="rotate(-6 42 36)">
-              <path d="M10 56V20Q10 15 15 15H29Q32 15 35 19L37 21H67Q72 21 72 26V57Q72 62 67 62H16Q10 62 10 56" fill="url(#back)" stroke="#618fd0" stroke-opacity=".36"/>
-              <g class="paper">
-                <rect x="22" y="13" width="44" height="39" rx="4" transform="rotate(12 44 32)" fill="#dceaff" stroke="#b5cdf3"/>
-                <rect x="18" y="23" width="48" height="31" rx="3" fill="url(#paper)" stroke="#d8e6fa"/>
-              </g>
-              <path d="M10 57 7.5 34Q7 30 12 30H71Q76 30 75 35L72.5 57Q72 63 66 63H17Q11 63 10 57Z" fill="url(#front)" stroke="#6594de" stroke-width=".85" stroke-opacity=".6"/>
-              <path d="M9 33Q10 31 12 31H71Q73 31 74 33" stroke="white" opacity=".74"/>
-              <path d="m34 43-4 4 4 4m14-8 4 4-4 4m-5-10-4 12" stroke="#386db7" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
-            </g>
-          </svg>
-          <strong>拖入 ZIP 文件，或<span>选择文件</span></strong>
-          <small>仅在本地检查，不上传或执行代码</small>
-        </button>
-        <div id="result" hidden aria-live="polite" aria-atomic="true"></div>
-      </section>
-      <section aria-labelledby="restitle">
-        <div class="heading"><h2 id="restitle">项目资源</h2></div>
-        <div class="resources">
-          <button id="spec">
-            <i data-icon="doc"></i>
-            <span><strong>模型交付规范</strong><small>查看并复制 ZIP 结构与运行约定</small></span>
-            <i data-icon="right"></i>
-          </button>
-          <button id="example">
-            <i data-icon="box"></i>
-            <span><strong>示例项目</strong><small>下载可在 CPU 上运行的训练示例</small></span>
-            <i data-icon="save"></i>
-          </button>
-        </div>
-      </section>
-    </div>
+    <section class="tour" aria-label="工作台功能预览">
+      <button data-view="focuspty" aria-haspopup="dialog">
+        <i data-icon="terminal"></i>
+        <span><strong>远程终端</strong><small>通过 SSH 连接，在线调试</small></span>
+      </button>
+      <button data-view="run" aria-haspopup="dialog">
+        <i data-icon="deploy"></i>
+        <span><strong>项目部署</strong><small>管理环境，提交后台任务</small></span>
+      </button>
+      <button data-view="monitor" aria-haspopup="dialog">
+        <i data-icon="monitor"></i>
+        <span><strong>资源监控</strong><small>查看 CPU、GPU 与显存占用</small></span>
+      </button>
+    </section>
+    <section class="resources" aria-label="项目资源">
+      <button id="spec">
+        <i data-icon="doc"></i>
+        <span><strong>模型交付规范</strong><small>复制 ZIP 结构、启动命令与输出约定</small></span>
+        <i data-icon="right"></i>
+      </button>
+      <button id="example">
+        <i data-icon="box"></i>
+        <span><strong>示例训练包</strong><small>Python 3 · CPU · 合成数据</small></span>
+        <i data-icon="save"></i>
+      </button>
+    </section>
   </main>
   <footer class="wrap">
     <span><i data-icon="shield"></i>SSH 凭据只在本机工作台输入</span>
-    <button id="trouble"><i data-icon="question"></i>工作台无法打开？</button>
+    <div class="support">
+      <button id="trouble"><i data-icon="question"></i>工作台无法打开？</button>
+      <span class="sep"></span>
+      <a href="https://github.com/LiyangAlbert/Vela/releases/tag/v0.4.8" target="_blank" rel="noopener noreferrer" title="版本与校验文件">Vela 0.4.8</a>
+    </div>
   </footer>
   <aside id="status" hidden>
     <div role="status"><strong id="launchStatus"></strong><small id="tip"></small></div>
