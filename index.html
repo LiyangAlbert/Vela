@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YIYeVB0YkFKWjd/t4emEjvtT7uUurE1SI9iqyPhB4Iw='; img-src data: 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bxSS0vUZq0TJje/U/lAROrZNfIXJifTwgf7sAMKhGZA='; img-src data: 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'self'">
   <title>Vela · 远程工作台</title>
   <meta name="theme-color" content="#ffffff">
   <meta property="og:type" content="website">
@@ -46,13 +46,13 @@ i svg {width:18px;height:18px}
 strong,h2,h3 {font-weight:600}
 small {font-size:13px; color:var(--muted); line-height:1.65; display:block}
 .wrap {width:min(86%,1100px);margin-inline:auto}
-header,nav,.brand,.version,.cta,footer,footer span,.bar,.actions,.pager {display:flex; align-items:center}
+header,nav,.brand,.version,.cta,footer,footer span,.bar,.actions {display:flex; align-items:center}
 header,footer,.bar {justify-content:space-between}
 header {min-height:90px}
 .brand {gap:8px; color:var(--ink)}
 .brand>svg {width:58px;height:24px}
 .brand img {margin-left:-2px}
-nav {gap:8px; margin-right:-8px; color:var(--copy)}
+nav {gap:8px; color:var(--copy)}
 nav button {font-size:14px; font-weight:500; min-height:38px; padding:0 12px; gap:7px; letter-spacing:.015em; white-space:nowrap}
 .sep {height:18px; width:1px; background:var(--hair); margin-inline:4px}
 nav .sep {margin-inline:0 4px}
@@ -61,7 +61,7 @@ nav .sep {margin-inline:0 4px}
 main {flex:1; display:flex;flex-direction:column}
 nav .github svg {width:20px;height:20px}
 .hero {
-  --platform:#536783;--platform-icon:#5077b8;--subtitle:#505c6e;--preview:#3e4d64;
+  --platform:#536783;--platform-icon:#5077b8;--subtitle:#505c6e;
   background:radial-gradient(ellipse at 95% 22%,#c6d9ff,transparent 48%),
              radial-gradient(ellipse at 74% 90%,#cee7ff,transparent 48%),
              linear-gradient(115deg,#fbfcff 16%,#f3f7ff 54%,#e4eeff);
@@ -71,7 +71,7 @@ nav .github svg {width:20px;height:20px}
   margin:5px 0 0;box-shadow:0 7px 28px -13px #1e376134,0 1px 2px #19305a0d;
 }
 [data-theme="dark"] .hero {
-  --platform:#c4cfdf;--platform-icon:#c4cfdf;--subtitle:#c6d1e0;--preview:#e1e8f4;
+  --platform:#c4cfdf;--platform-icon:#c4cfdf;--subtitle:#c6d1e0;
   background:linear-gradient(125deg,#282e3a,#213450);color:#f4f6fa;
 }
 .hero canvas {position:absolute;inset:-2.5% auto auto 0;z-index:-1;display:block;width:103%;height:105%;pointer-events:none}
@@ -90,39 +90,34 @@ h1 {font-size:clamp(43px,3.75vw,54px);line-height:1.26;font-weight:680;letter-sp
   border-color:#ffffff73;
   box-shadow:inset 0 1px 0 #fffc,0 2px 5px #0f1c322b,0 4px 10px #0f1c3211;
 }
-#preview {color:var(--preview);font-weight:500;font-size:15px;padding-inline:12px;gap:7px}
-#preview i svg {width:18px;height:18px}
-.tour {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:clamp(24px,4.1vh,48px) 0}
-.tour button {position:relative;justify-content:center;text-align:left;gap:14px;min-height:88px;border-radius:16px}
-/* Align all three labels using the caption size as the unit. */
-.tour button>span {font-size:14px;inline-size:13em}
-.tour button+button::before {content:"";width:1px;height:40px;position:absolute;left:0;background:var(--hair)}
-.tour strong,.resources strong {letter-spacing:.012em}
-.tour strong {font-size:17px}
-.tour small,.resources small {margin-top:4px;text-wrap:balance}
-.tour small {font-size:inherit}
-.tour i,.resources i:first-child {color:#236fdd;transition:color .18s}
-[data-theme="dark"] :is(.tour i,.resources i:first-child) {color:#72b2ff}
-.tour i {width:34px;justify-content:center}
-.tour i svg {width:38px;height:38px;flex:none}
+/* Functional links and model handoff below the original launch panel. */
+:root {--soft:#f4f7fc;--symbol:#3170d6}
+:root[data-theme=dark] {--soft:#182234;--symbol:#87bbff}
+.support,.downloads,.resources,.tools button strong {display:flex;align-items:center}
+.resources {justify-content:space-between}
+.content {padding-top:clamp(29px,5.4svh,56px)}
+.tools {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2.8vw,46px)}
+.tools button {min-width:0;align-items:start;justify-content:flex-start;gap:16px;text-align:left;padding:8px 0}
+.tools button>i,.downloads button>i:first-child {color:var(--symbol)}
+.tools button>i svg {width:39px;height:39px;margin-top:2px}
+.tools strong {gap:6px;font-size:18px;font-weight:630}
+.tools strong svg,.downloads button>i:last-child svg {width:15px;height:15px;stroke-width:2;color:var(--muted)}
+.tools strong i,.downloads i {transition:transform .18s}
+.tools strong svg {width:13px;height:13px;opacity:.7}
+.tools small {margin-top:6px;font-size:14px;line-height:1.7;text-wrap:pretty}
+.resources {gap:18px;margin:clamp(28px,5svh,55px) 0 36px;background:var(--soft);border-radius:22px;padding:27px 32px}
+.resources h2 {font-size:18px;letter-spacing:-.02em}
+.resources p {font-size:14px;color:var(--copy);margin-top:4px;text-wrap:pretty}
+.downloads {flex-shrink:0;gap:12px}
+.downloads button {font-size:14px;min-height:46px;font-weight:540;white-space:nowrap;background:var(--surface);border-radius:12px;padding:0 16px;gap:9px;box-shadow:0 1px 2px #1a32580b,0 3px 12px #22417507}
+.downloads button>i:first-child svg {width:22px;height:22px}
+.downloads button>i:last-child {margin-left:5px}
+footer {gap:14px;font-size:13px;color:var(--muted);min-height:76px;flex-wrap:wrap;padding-block:15px 20px}
+footer span,.support a {gap:6px}
+.support {gap:22px}
+footer i svg {width:16px;height:16px}
 h2 {font-size:21px;letter-spacing:-.025em}
 .link {color:var(--blue);font-weight:500;font-size:14px;gap:2px;min-height:34px}
-.resources {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:0 0 clamp(38px,6vh,72px)}
-.resources button {text-align:left;width:100%;min-height:108px;justify-content:start;gap:16px;border-radius:19px;padding:22px 24px;background:var(--faint)}
-.resources button>span {min-width:0}
-.resources strong {font-size:16px}
-.resources small {font-size:14px}
-.resources small span {display:inline-block}
-.resources i:first-child {display:grid;place-items:center;width:48px;height:48px}
-.resources i:first-child svg {width:82%;height:82%}
-.resources i:last-child {margin-left:auto;color:var(--muted);transition:transform .2s}
-.resources i:last-child svg {width:20px; height:20px}
-footer {border-top:1px solid var(--hair); min-height:68px; gap:10px; color:var(--muted);font-size:13px}
-footer span,footer button {gap:6px}
-footer button,footer a {padding-block:10px}
-.support {display:flex;align-items:center;gap:14px}
-.support .sep {height:13px}
-footer i svg {width:16px;height:16px}
 #status {position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2; display:flex; gap:18px; align-items:center; width:max-content; max-width:93%; padding:16px 18px 16px 22px; background:var(--surface); border:1px solid var(--hair); border-radius:18px; box-shadow:var(--float)}
 #status .link {white-space:nowrap}
 code,pre {font:13px/1.65 ui-monospace,"SFMono-Regular",Consolas,monospace; overflow-wrap:anywhere;white-space:pre-wrap;max-width:100%}
@@ -153,32 +148,12 @@ pre {background:var(--faint);border-radius:12px;padding:15px;max-height:40svh;ov
 #verify:empty,#copied:empty {display:none}
 #body #verify,#body #copied {color:var(--blue)}
 .sample {line-height:1.55; padding:10px 15px; margin-top:11px}
-.viewPicker {position:relative; display:flex; align-items:center}
-.viewPicker i {position:absolute;right:10px;pointer-events:none}
-.viewPicker svg {width:15px;height:15px}
-dialog.gallery {width:min(1150px,94vw)}
-.gallery .bar {padding:14px 19px 12px 24px}
-.gallery #body {padding:0 19px 15px}
-.viewport {max-height:calc(92svh - 150px);overflow:auto;border-radius:11px;background:var(--faint);overscroll-behavior:contain}
-#zoom {width:100%; display:block;cursor:zoom-in;transition:none;transform:none}
-#zoom:focus-visible {outline-offset:-3px}
-#screen {width:100%;height:auto;max-height:calc(92svh - 150px);object-fit:contain;display:block}
-#zoom[aria-pressed="true"] {cursor:zoom-out;width:clamp(1000px,150%,1750px)}
-#zoom[aria-pressed="true"] img {max-height:none}
-.pager {display:flex;gap:10px}
-.pager select {appearance:none; padding:8px 33px 8px 12px;background:var(--faint); color:var(--ink);font:inherit;border:0;border-radius:8px;cursor:pointer}
-#body .caption {margin-top:12px; display:flex;justify-content:space-between;gap:12px;align-items:center;color:var(--muted);font-size:13px}
 @media (hover:hover) {
-  #preview:hover {background:#284f910e;color:#152d51}
-  [data-theme="dark"] #preview:hover {background:#ffffff14;color:white}
-  .tour button:hover strong,footer a:hover {color:var(--blue)}
-  .tour button:hover i,.resources button:hover i:first-child {color:var(--blue)}
-  nav button:hover,.round:hover {background:var(--faint);color:var(--ink)}
-  .soft:hover,.primary:hover {transform:translateY(-1px);box-shadow:0 4px 10px #1b37631c,0 1px 3px #1b376315}
-  .soft:active,.primary:active {transform:translateY(1px)}
-  .resources button:hover {background:var(--tint)}
-  .link:hover,footer button:hover {color:var(--blue);text-decoration:underline;text-underline-offset:4px}
-  .resources button:hover i:last-child {color:var(--blue);transform:translateX(2px)}
+  nav a:hover,nav button:hover,.tools button:hover strong,footer a:hover,footer button:hover,.link:hover {color:var(--blue)}
+  .round:hover {background:var(--soft)}
+  .soft:hover,.primary:hover,.downloads button:hover {transform:translateY(-1px);box-shadow:0 4px 15px #1b37631c,0 1px 3px #1b376315}
+  .soft:active,.primary:active,.downloads button:active {transform:translateY(1px)}
+  .tools button:hover strong i,.downloads button:hover i:last-child {transform:translateX(2px)}
   #example:hover i:last-child {transform:translateY(2px)}
 }
 @media (prefers-reduced-motion:no-preference) {
@@ -187,39 +162,17 @@ dialog.gallery {width:min(1150px,94vw)}
 }
 @media (max-width:1020px) {
   .wrap {width:88%}
-  .tour {margin:25px 0}
-  .tour button {gap:12px}
-  .tour i {width:30px}
-  .tour i svg {width:34px;height:34px}
-  .tour button>span {font-size:13px}
   .hero {min-height:300px}
   .hero canvas {left:5%;width:98%}
-  .resources {gap:16px}
-  .resources button {gap:14px;padding:18px 20px;min-height:98px}
-  .resources small {font-size:13px}
   .cta>* {padding-inline:18px; min-height:45px}
-}
-@media (max-width:900px) {
-  .resources button {padding-inline:16px; gap:12px}
-  .resources i:first-child {width:42px;height:42px}
 }
 @media (max-width:800px) {
   .wrap {width:90%}
   header {min-height:76px}
   .hero {min-height:296px;padding:32px}
   .hero canvas {width:89%;left:14%}
-  .tour {margin:20px 0 25px}
-  .tour button {gap:6px;flex-direction:column;text-align:center;min-height:100px}
-  .tour button>span {font-size:12px;inline-size:auto}
-  .tour i svg {width:32px;height:32px}
-  .tour strong {font-size:16px}
   .intro p {font-size:16px}
   .cta {gap:10px;margin-top:24px}
-  .resources strong {font-size:15px}
-}
-@media (min-width:721px) and (max-width:780px) {
-  .resources button {padding-inline:14px;gap:10px}
-  .resources small {font-size:12px}
 }
 @media (max-width:720px) {
   .wrap {width:91%;max-width:570px}
@@ -240,59 +193,77 @@ dialog.gallery {width:min(1150px,94vw)}
   .cta {margin-top:22px;gap:10px}
   .cta>* {font-size:14px;padding:0 15px; border-radius:11px;min-height:43px;gap:8px}
   .cta i svg {width:18px;height:18px}
-  #preview {padding-inline:10px;font-size:14px;gap:6px}
-  .tour {margin:19px 0}
-  .tour button {min-height:72px}
-  .tour button+button:before {height:30px}
-  .tour strong {font-size:14px}
-  .tour small {display:none}
   .github {width:31px}
   .github svg {width:18px;height:18px}
-  .support {width:100%;justify-content:space-between}
   h2 {font-size:19px}
-  .resources {grid-template-columns:1fr;gap:12px;margin-bottom:30px}
-  .resources button {min-height:86px;padding:16px 18px}
-  .resources small {font-size:13px}
-  footer {flex-wrap:wrap; min-height:0; padding:20px 0 25px; gap:0 15px}
   #status {display:block;width:92%;padding:18px 44px 15px 17px}
   #hide {position:absolute;right:8px;top:10px}
-  .bar,.gallery .bar {padding:14px 14px 12px 19px;flex-wrap:wrap;gap:6px}
+  .bar {padding:14px 14px 12px 19px;flex-wrap:wrap;gap:6px}
   #body {padding:4px 19px 16px}
   .actions {flex-wrap:wrap;padding:14px 18px;gap:8px}
   .actions button {font-size:13px; flex:auto; padding:0 10px}
-  .gallery #body {padding:0 10px 14px}
-  .gallery .caption {flex-direction:column}
-  .viewport,#screen {max-height:calc(92svh - 196px)}
 }
 @media (max-width:390px) {
   nav button {padding-inline:5px;font-size:12px}
   .hero {padding:24px 19px 98px}
   .intro p {font-size:14px}
-  #preview {padding-inline:8px}
   .brand img {width:30px;height:30px}
   .brand>svg {width:45px}
   nav .github {width:28px}
   .cta>* {padding-inline:13px;gap:7px}
   .cta {gap:8px}
   #mode {width:30px}
-  .resources button {gap:10px;padding-inline:12px}
-  .resources small {font-size:12px}
 }
 @media (max-width:340px) {
   .cta>* {font-size:13px; padding-inline:11px;gap:6px}
   nav button {font-size:12px; padding-inline:3px}
   .hero {padding-inline:16px}
-  #preview {font-size:13px; padding-inline:5px}
   .brand>svg {width:40px}
   .brand {gap:4px}
   .cta i svg {width:16px;height:16px}
-  .resources button {gap:8px;padding-inline:10px}
-  .resources i:first-child {width:40px;height:40px}
-  .resources i:last-child svg {width:16px;height:16px}
-  .pager {gap:4px}
-  .pager select {font-size:13px}
 }
 @media (prefers-reduced-motion:reduce) {* {transition:none!important}}
+@media (max-width:1080px) {
+  .tools {gap:18px}
+  .tools button {gap:10px}
+  .tools button>i svg {width:33px;height:33px}
+  .tools small {font-size:13px}
+  .resources {padding:24px}
+  .downloads {gap:9px}
+  .downloads button {padding:0 13px}
+}
+@media (max-width:900px) {
+  .resources {flex-direction:column;align-items:stretch}
+  .downloads {display:grid;grid-template-columns:1fr 1fr}
+  .tools button {display:block}
+  .tools button>i {margin-bottom:8px}
+  .tools strong {font-size:17px}
+}
+@media (max-width:720px) {
+  .tools {display:flex;flex-direction:column;gap:14px}
+  .tools button {display:flex;align-items:center;gap:16px}
+  .tools button>i {margin:0}
+  .tools button>i svg {width:34px;height:34px}
+  .tools span {flex:1}
+  .tools strong {justify-content:space-between;font-size:16px}
+  .tools small {margin-top:3px}
+  .content {padding-top:22px}
+  .resources {margin:24px 0 8px;padding:22px 18px;border-radius:18px}
+  .resources h2 {font-size:17px}
+  .resources p {font-size:13px}
+  .downloads button {font-size:13px;gap:6px;padding:0 8px}
+  .downloads button>i:last-child {margin-left:0}
+  footer {justify-content:center;padding-block:24px;gap:9px;font-size:12px}
+  .support {gap:20px}
+}
+@media (max-width:430px) {
+  .downloads {display:flex;flex-direction:column;align-items:stretch}
+  .downloads button {padding:0 13px;justify-content:start;font-size:14px}
+  .downloads button>i:last-child {margin-left:auto}
+}
+@media (max-width:365px) {
+  .actions button {flex:1 1 100%}
+}
 </style>
 </head>
 <body>
@@ -322,66 +293,65 @@ dialog.gallery {width:min(1150px,94vw)}
         <p><span>连接你的服务器，</span><span>部署代码，</span><span>查看实验结果。</span></p>
         <div class="cta">
           <a id="open" class="primary" href="vela://open"><i data-icon="open"></i>打开工作台</a>
-          <button id="preview"><i data-icon="play"></i>预览界面</button>
         </div>
       </div>
     </section>
-    <section class="tour" aria-label="工作台功能预览">
-      <button data-view="focuspty" aria-haspopup="dialog">
-        <i data-icon="terminal"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" aria-hidden="true" fill="currentColor">
+    <div class="content">
+      <section class="tools" aria-label="功能指南">
+        <button data-topic="0" aria-haspopup="dialog">
+          <i data-icon="terminal"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" aria-hidden="true" fill="currentColor">
   <path opacity=".24" d="M3.5 13h33v14.5q0 6-6 6h-21q-6 0-6-6Z"/>
   <path d="M3.5 12q0-6 6-6h21q6 0 6 6Z"/>
   <path d="m11.5 18.5 5 4.25-5 4.25m9.25 0h7" fill="none" stroke="currentColor" stroke-width="2.85" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></i>
-        <span><strong>远程终端</strong><small>通过 SSH 连接，在线调试</small></span>
-      </button>
-      <button data-view="run" aria-haspopup="dialog">
-        <i data-icon="deploy"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" aria-hidden="true" fill="currentColor">
+          <span><strong>远程终端<i data-icon="right"></i></strong><small>通过 SSH 连接，在线编辑与调试。</small></span>
+        </button>
+        <button data-topic="4" aria-haspopup="dialog">
+          <i data-icon="deploy"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" aria-hidden="true" fill="currentColor">
   <path opacity=".38" d="M8.5 17H13a1.5 1.5 0 0 1 0 3H9.7c-1.2 0-1.7.4-2 1.6l-1 4.1h6.1c1 0 1.4.5 1.9 1.4l.5 1c.5.9 1.2 1.3 2.5 1.3h4.6c1.3 0 2-.4 2.5-1.3l.5-1c.5-.9.9-1.4 1.9-1.4h6.1l-1-4.1c-.3-1.2-.8-1.6-2-1.6H27a1.5 1.5 0 0 1 0-3h4.5c2 0 3 .9 3.5 2.9l1.6 6.5V30c0 3.1-1.6 4.7-4.9 4.7H8.3c-3.3 0-4.9-1.6-4.9-4.7v-3.6L5 19.9c.5-2 1.5-2.9 3.5-2.9Z"/>
   <path d="M20 23.5V5.75m-7 7 7-7 7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></i>
-        <span><strong>项目部署</strong><small>管理环境，提交后台任务</small></span>
-      </button>
-      <button data-view="monitor" aria-haspopup="dialog">
-        <i data-icon="monitor"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" aria-hidden="true" fill="currentColor">
+          <span><strong>项目部署<i data-icon="right"></i></strong><small>配置运行环境，提交后台任务。</small></span>
+        </button>
+        <button data-topic="5" aria-haspopup="dialog">
+          <i data-icon="monitor"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" aria-hidden="true" fill="currentColor">
   <g fill="none" stroke="currentColor" stroke-width="4.25" stroke-linecap="round">
     <path opacity=".34" d="M20 7.25A15 15 0 0 1 31.5 31.88"/>
     <path d="M8.5 31.88A15 15 0 0 1 20 7.25"/>
   </g>
   <path d="M17.4 19.6c1.5-1.5 8.5-5 10.1-5.6.7-.3 1.1.2.8.9-.7 1.6-4.25 8.55-5.7 10a3.72 3.72 0 0 1-5.2-5.3Z"/>
 </svg></i>
-        <span><strong>资源监控</strong><small>查看 CPU、GPU 与显存占用</small></span>
-      </button>
-    </section>
-    <section class="resources" aria-label="项目资源">
-      <button id="spec">
-        <i data-icon="doc"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" aria-hidden="true" fill="currentColor">
+          <span><strong>资源监控<i data-icon="right"></i></strong><small>对照多卡负载与显存变化。</small></span>
+        </button>
+      </section>
+      <section class="resources" aria-labelledby="resources-title">
+        <div>
+          <h2 id="resources-title">与大模型协作</h2>
+          <p>把交付规范发给模型，再将生成的 ZIP 拖入工作台。</p>
+        </div>
+        <div class="downloads">
+          <button id="spec" aria-haspopup="dialog"><i data-icon="doc"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" aria-hidden="true" fill="currentColor">
   <g fill="none" stroke="currentColor" stroke-linecap="round">
     <path opacity=".5" stroke-width="3.2" d="M18.5 9h16m-16 11h16m-16 11h12"/>
     <path stroke-width="2.8" stroke-linejoin="round" d="m4.5 8.75 2.6 2.75 5-5.7M4.5 19.75l2.6 2.75 5-5.7"/>
     <circle cx="8.15" cy="31" r="3.05" stroke-width="2.2"/>
   </g>
-</svg></i>
-        <span><strong>模型交付规范</strong><small><span>复制 ZIP 结构、</span><span>启动命令与输出约定</span></small></span>
-        <i data-icon="right"></i>
-      </button>
-      <button id="example">
-        <i data-icon="box"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" aria-hidden="true" fill="currentColor">
+</svg></i>模型交付规范<i data-icon="right"></i></button>
+          <button id="example" title="下载 Python 3 CPU 合成数据训练示例"><i data-icon="box"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" aria-hidden="true" fill="currentColor">
   <path d="M3 14.4V10q0-4 4.5-4h6.7c2.2 0 2.8.4 4.1 1.75l1.8 1.85c.75.8 1.45 1 2.9 1h9.5q4.5 0 4.5 3.8C36 13.3 34.7 13 32.5 13h-25C5.3 13 4 13.3 3 14.4Z"/>
   <rect x="3" y="14.5" width="34" height="19.5" rx="4.5" opacity=".24"/>
   <path d="m16.5 20.25-4.5 4 4.5 4m7-8 4.5 4-4.5 4" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
-</svg></i>
-        <span><strong>示例训练包</strong><small>Python 3 · CPU · 合成数据</small></span>
-        <i data-icon="save"></i>
-      </button>
-    </section>
+</svg></i>示例训练包<i data-icon="save"></i></button>
+        </div>
+      </section>
+    </div>
   </main>
   <footer class="wrap">
     <span><i data-icon="shield"></i>SSH 凭据只在本机工作台输入</span>
     <div class="support">
-      <button id="trouble"><i data-icon="question"></i>工作台无法打开？</button>
-      <span class="sep"></span>
-      <a href="https://github.com/LiyangAlbert/Vela/releases/tag/v0.4.8" target="_blank" rel="noopener noreferrer" title="版本与校验文件">Vela 0.4.8</a>
+      <button id="trouble">工作台无法打开？</button>
+      <a id="offline" href="https://github.com/LiyangAlbert/Vela/releases/download/v0.4.9/Vela-Web-0.4.9.html" download="Vela-Web-0.4.9.html"><i data-icon="file"></i>离线网页</a>
+      <a href="https://github.com/LiyangAlbert/Vela/releases/tag/v0.4.9" target="_blank" rel="noopener noreferrer">Vela 0.4.9<i data-icon="external"></i></a>
     </div>
   </footer>
   <aside id="status" hidden>
@@ -396,12 +366,11 @@ dialog.gallery {width:min(1150px,94vw)}
       <div class="actions"></div>
     </div>
   </dialog>
-  <div hidden id="samples">{"light":"shots/light.png","password":"shots/password.png","hosts-night":"shots/hosts-night.png","git":"shots/git.png","files-day":"shots/files-day.png","files-night":"shots/files-night.png","focus":"shots/focus.png","focusdark":"shots/focusdark.png","focuspty":"shots/focuspty.png","run":"shots/run.png","night":"shots/night.png","terminal":"shots/terminal.png","env":"shots/env.png","projects":"shots/projects.png","monitor":"shots/monitor.png"}</div>
   
-  <script>(()=>{function z(e){if(!e)return;let n=e.getBoundingClientRect(),r=e.width=Math.ceil(Math.min(2400,n.width*2)),c=e.height=Math.ceil(n.height*2),l=document.documentElement.dataset.theme==="dark",s=e.getContext("2d");s.scale(r/1050,c/239);function p(k,g,q,a1,c1,I=180){for(let R=I;R>=0;R--){let Q=R/I,W=1-Q,H=k.map((M,$)=>W*M+Q*g[$]),j=s.createLinearGradient(340,0,1080,0);for(let M=0;M<q.length;M++){let $=a1[M],l1=c1[M],V=$.map((S,P)=>Math.round(S*W+l1[P]*Q));if(l){let[S,P,s1]=V;V=[Math.round(S*.36+8),Math.round(P*.51+7),Math.round(s1*.68+25)],S<120&&(V[1]+=16,V[2]+=35)}j.addColorStop(q[M],"rgba("+V.join(",")+","+(M===0?0:M===1?.48:.96)+")")}s.beginPath(),s.moveTo(285,H[0]),s.bezierCurveTo(510,H[1],535+62*Q,H[2],715+32*Q,H[3]),s.bezierCurveTo(875+18*Q,H[4],890+115*Q,H[5],1120,H[6]),s.lineWidth=2.25,s.strokeStyle=j,s.stroke()}}let d=[255,255,255],y=[144,184,252],C=[172,164,244],f=[0,.23,.47,.66,.84,1];p([168,207,84,45,11,32,154],[235,281,112,130,144,217,202],f,[d,d,[240,248,255],[255,255,255],[201,222,254],y],[d,[188,226,254],[171,207,253],y,[120,158,249],[230,233,255]]),p([223,296,175,119,69,-70,-12],[290,322,243,270,294,36,33],f,[d,[235,249,255],[173,208,254],[92,144,242],[136,165,244],[192,203,253]],[d,[162,201,252],[86,153,244],[43,98,216],[82,122,222],[228,237,255]]),p([241,198,62,93,123,260,126],[330,197,244,289,324,233,168],f,[d,[249,250,255],[228,248,255],[198,228,255],[134,185,247],[180,201,254]],[d,[191,219,255],[143,188,253],[83,134,233],[50,103,208],C]),p([285,277,279,176,88,65,82],[352,388,349,306,269,278,174],f,[d,d,[246,246,255],[248,234,244],[255,239,219],[255,248,232]],[d,d,[193,204,255],[174,183,255],[153,166,245],[251,208,193]]),p([275,300,143,211,271,176,124],[283,310,245,311,373,197,197],f,[d,[230,243,255],[169,204,252],[193,210,255],[236,232,254],[255,255,255]],[d,d,[221,232,255],y,[148,182,250],[225,225,250]]);let a=s.createLinearGradient(305,0,560,0);a.addColorStop(0,"#0000"),a.addColorStop(1,"#000"),s.globalCompositeOperation="destination-in",s.fillStyle=a,s.fillRect(0,0,1050,239),e.style.transition="transform .8s cubic-bezier(.22,.7,.3,1)";let u=e.parentNode;matchMedia("(prefers-reduced-motion:reduce)").matches||(u.onpointermove=k=>{let g=u.getBoundingClientRect();e.style.transform="scale(1.04) translate("+((k.clientX-g.left)/g.width-.5)*1.8+"%,"+((k.clientY-g.top)/g.height-.5)*3+"%)"},u.onpointerleave=()=>{e.style.transform="none"})}var o=(e,n=0)=>'<path d="'+e+'"'+(n?' fill="currentColor" fill-opacity="'+n+'"':"")+"/>",h=(e,n=.14)=>'<path d="'+e+'" fill="currentColor" fill-opacity="'+n+'" stroke="none"/>',G=(e,n,r=1.2)=>'<circle cx="'+e+'" cy="'+n+'" r="'+r+'" stroke="none" fill="currentColor"/>',i=(e,n=1.7)=>'<g stroke-width="'+n+'">'+e+"</g>",B="M6 3.75H18Q21.5 3.75 21.5 7.25V16.75Q21.5 20.25 18 20.25H6Q2.5 20.25 2.5 16.75V7.25Q2.5 3.75 6 3.75Z",d1="M3.5 7.35 12 2.75 20.5 7.35 12 12Z",D="M5 4H9L12 7H19Q21.5 7 21.5 9.5V17.5Q21.5 20 19 20H5Q2.5 20 2.5 17.5V6.5Q2.5 4 5 4Z",F=i(o("M10.8 3.2Q12 2.6 13.2 3.2L21.5 7.6 13.2 12Q12 12.6 10.8 12L2.5 7.6Z",.17)+o("M2.5 12.1 10.8 16.5Q12 17.1 13.2 16.5L21.5 12.1M2.5 16.5 10.8 20.9Q12 21.5 13.2 20.9L21.5 16.5")),N=i(h("M3 13.8Q3 12.5 4.4 12.5H6Q7.4 12.5 7.4 13.8V19.2Q7.4 20.5 6 20.5H4.4Q3 20.5 3 19.2Z",.39)+h("M9.8 9.3Q9.8 8 11.2 8H12.8Q14.2 8 14.2 9.3V19.2Q14.2 20.5 12.8 20.5H11.2Q9.8 20.5 9.8 19.2Z",.66)+h("M16.6 4.8Q16.6 3.5 18 3.5H19.6Q21 3.5 21 4.8V19.2Q21 20.5 19.6 20.5H18Q16.6 20.5 16.6 19.2Z",.97));function _(e,n=!1){return`<g class="server-shape" fill="none" stroke="currentColor">
+  <script>(()=>{function j(e){if(!e)return;let n=e.getBoundingClientRect(),r=e.width=Math.ceil(Math.min(2400,n.width*2)),i=e.height=Math.ceil(n.height*2),l=document.documentElement.dataset.theme==="dark",s=e.getContext("2d");s.scale(r/1050,i/239);function Q(k,m,I,a1,i1,O=180){for(let x=O;x>=0;x--){let u=x/O,G=1-u,M=k.map((p,A)=>G*p+u*m[A]),W=s.createLinearGradient(340,0,1080,0);for(let p=0;p<I.length;p++){let A=a1[p],c1=i1[p],y=A.map((g,T)=>Math.round(g*G+c1[T]*u));if(l){let[g,T,l1]=y;y=[Math.round(g*.36+8),Math.round(T*.51+7),Math.round(l1*.68+25)],g<120&&(y[1]+=16,y[2]+=35)}W.addColorStop(I[p],"rgba("+y.join(",")+","+(p===0?0:p===1?.48:.96)+")")}s.beginPath(),s.moveTo(285,M[0]),s.bezierCurveTo(510,M[1],535+62*u,M[2],715+32*u,M[3]),s.bezierCurveTo(875+18*u,M[4],890+115*u,M[5],1120,M[6]),s.lineWidth=2.25,s.strokeStyle=W,s.stroke()}}let c=[255,255,255],S=[144,184,252],r1=[172,164,244],H=[0,.23,.47,.66,.84,1];Q([168,207,84,45,11,32,154],[235,281,112,130,144,217,202],H,[c,c,[240,248,255],[255,255,255],[201,222,254],S],[c,[188,226,254],[171,207,253],S,[120,158,249],[230,233,255]]),Q([223,296,175,119,69,-70,-12],[290,322,243,270,294,36,33],H,[c,[235,249,255],[173,208,254],[92,144,242],[136,165,244],[192,203,253]],[c,[162,201,252],[86,153,244],[43,98,216],[82,122,222],[228,237,255]]),Q([241,198,62,93,123,260,126],[330,197,244,289,324,233,168],H,[c,[249,250,255],[228,248,255],[198,228,255],[134,185,247],[180,201,254]],[c,[191,219,255],[143,188,253],[83,134,233],[50,103,208],r1]),Q([285,277,279,176,88,65,82],[352,388,349,306,269,278,174],H,[c,c,[246,246,255],[248,234,244],[255,239,219],[255,248,232]],[c,c,[193,204,255],[174,183,255],[153,166,245],[251,208,193]]),Q([275,300,143,211,271,176,124],[283,310,245,311,373,197,197],H,[c,[230,243,255],[169,204,252],[193,210,255],[236,232,254],[255,255,255]],[c,c,[221,232,255],S,[148,182,250],[225,225,250]]);let v=s.createLinearGradient(305,0,560,0);v.addColorStop(0,"#0000"),v.addColorStop(1,"#000"),s.globalCompositeOperation="destination-in",s.fillStyle=v,s.fillRect(0,0,1050,239),e.style.transition="transform .8s cubic-bezier(.22,.7,.3,1)";let Z=e.parentNode;matchMedia("(prefers-reduced-motion:reduce)").matches||(Z.onpointermove=k=>{let m=Z.getBoundingClientRect();e.style.transform="scale(1.04) translate("+((k.clientX-m.left)/m.width-.5)*1.8+"%,"+((k.clientY-m.top)/m.height-.5)*3+"%)"},Z.onpointerleave=()=>{e.style.transform="none"})}var t=(e,n=0)=>'<path d="'+e+'"'+(n?' fill="currentColor" fill-opacity="'+n+'"':"")+"/>",d=(e,n=.14)=>'<path d="'+e+'" fill="currentColor" fill-opacity="'+n+'" stroke="none"/>',q=(e,n,r=1.2)=>'<circle cx="'+e+'" cy="'+n+'" r="'+r+'" stroke="none" fill="currentColor"/>',a=(e,n=1.7)=>'<g stroke-width="'+n+'">'+e+"</g>",E="M6 3.75H18Q21.5 3.75 21.5 7.25V16.75Q21.5 20.25 18 20.25H6Q2.5 20.25 2.5 16.75V7.25Q2.5 3.75 6 3.75Z",s1="M3.5 7.35 12 2.75 20.5 7.35 12 12Z",z="M5 4H9L12 7H19Q21.5 7 21.5 9.5V17.5Q21.5 20 19 20H5Q2.5 20 2.5 17.5V6.5Q2.5 4 5 4Z",N=a(t("M10.8 3.2Q12 2.6 13.2 3.2L21.5 7.6 13.2 12Q12 12.6 10.8 12L2.5 7.6Z",.17)+t("M2.5 12.1 10.8 16.5Q12 17.1 13.2 16.5L21.5 12.1M2.5 16.5 10.8 20.9Q12 21.5 13.2 20.9L21.5 16.5")),F=a(d("M3 13.8Q3 12.5 4.4 12.5H6Q7.4 12.5 7.4 13.8V19.2Q7.4 20.5 6 20.5H4.4Q3 20.5 3 19.2Z",.39)+d("M9.8 9.3Q9.8 8 11.2 8H12.8Q14.2 8 14.2 9.3V19.2Q14.2 20.5 12.8 20.5H11.2Q9.8 20.5 9.8 19.2Z",.66)+d("M16.6 4.8Q16.6 3.5 18 3.5H19.6Q21 3.5 21 4.8V19.2Q21 20.5 19.6 20.5H18Q16.6 20.5 16.6 19.2Z",.97));function D(e,n=!1){return`<g class="server-shape" fill="none" stroke="currentColor">
   <path class="cloud" d="${e?"M7 20.06C3.72 20.06 1.39 17.79 1.39 14.6 1.39 11.8 3.03 9.69 5.44 8.99Q5.79 8.89 5.93 8.51C6.99 5.62 9.33 3.86 12.45 3.86 16.01 3.86 18.79 6.44 19.28 10.1Q19.32 10.48 19.74 10.65C21.54 11.44 22.61 13.21 22.61 15.24 22.61 17.96 20.51 20.06 17.55 20.06Z":"M7.22 19.66C3.88 19.66 1.6 17.4 1.6 14.27 1.6 11.52 3.32 9.61 5.54 8.99 5.82 8.91 5.93 8.79 6.03 8.52 7.02 5.89 9.32 4.05 12.47 4.05 15.9 4.05 18.73 6.52 19.14 10.11 19.18 10.43 19.29 10.58 19.61 10.71 21.45 11.47 22.4 13.09 22.4 15.04 22.4 17.67 20.44 19.66 17.54 19.66Z"}" stroke-width="${e?1.71:1.39}" fill="url(#vela-cloud-face${n?"-dark":""}) none"/>
   <path class="prompt" d="${e?"M7.96 10.75 10.68 13.23 7.96 15.72M13.72 15.72H16.68":"M8.22 10.6 10.95 13.12 8.22 15.64M13.38 15.64H16.55"}" stroke="currentColor" stroke-width="${e?2.03:1.7}"/>
- </g>`}function K(e){let n=e?2.15:2,r=e?2.74:2.57;return`<g class="branch-shape" fill="none" stroke="currentColor" stroke-width="${n}">
+ </g>`}function _(e){let n=e?2.15:2,r=e?2.74:2.57;return`<g class="branch-shape" fill="none" stroke="currentColor" stroke-width="${n}">
   <g class="tip" stroke="currentColor">
    <path class="fork" d="M6 13.1H12.5C15.97 13.1 18 11.25 18 7.95"/>
    <circle cx="18" cy="5.36" r="${r}"/>
@@ -409,25 +378,14 @@ dialog.gallery {width:min(1150px,94vw)}
   <path d="M6 7.94V18.6"/>
   <circle cx="6" cy="5.36" r="${r}"/>
   <circle cx="6" cy="18.61" r="${e?3.58:3.37}" fill="currentColor" stroke="none"/>
- </g>`}var g1={Server:_(!0),GitBranch:K(!0)},x={Server:_(!1),GitBranch:K(!1),ClipboardList:i(o("M15 6.5V5.2Q15 2.8 12.6 2.8H5.4Q3 2.8 3 5.2V14.1Q3 16.5 5.4 16.5H7",.12)+o("M9.7 6.5H18.3Q21 6.5 21 9.2V18.6Q21 21.3 18.3 21.3H9.7Q7 21.3 7 18.6V9.2Q7 6.5 9.7 6.5Z",.12)+o("M10.8 11.7H17.2M10.8 16H15.1"),1.65),PackageOpen:i(h("M3.3 8.1 12 12.8V22L3.3 17.35Z",.11)+h("M20.7 8.1 12 12.8V22L20.7 17.35Z",.28)+o("M7 5.9 3.7 7.65Q3.2 7.9 3.2 8.55V16.6Q3.2 17.3 3.9 17.7L11.35 21.6Q12 22 12.65 21.6L20.1 17.7Q20.8 17.3 20.8 16.6V8.55Q20.8 7.9 20.3 7.65L17 5.9M3.5 8.15 12 12.65 20.5 8.15M12 12.65V21.75M12 8.5V2M9 5 12 2 15 5"),1.65),ChartNoAxesColumn:N,AudioLines:N,House:i(o("M3.5 11Q3.5 9.95 4.3 9.2L10.7 3.6Q12 2.5 13.3 3.6L19.7 9.2Q20.5 9.95 20.5 11V17.5Q20.5 20.5 17.5 20.5H6.5Q3.5 20.5 3.5 17.5Z",.1)+o("M9.5 16.5H14.5")),FolderOpen:i(o(D,.06)+o("M2.5 12.7Q2.5 10 5.2 10H18.8Q21.5 10 21.5 12.7V17.5Q21.5 20 19 20H5Q2.5 20 2.5 17.5Z",.11)),Folders:i(o("M7.3 7.7V4.7Q7.3 2.7 9.3 2.7H12.2L14.7 5.1H19.6Q21.6 5.1 21.6 7.1V14.1Q21.6 16.1 19.6 16.1H17.3",.12)+o("M4.5 7.7H8.3L10.6 10H15.3Q17.3 10 17.3 12V19Q17.3 21 15.3 21H4.5Q2.5 21 2.5 19V9.7Q2.5 7.7 4.5 7.7Z",.1)),FolderCode:i(o(D,.1)+o("M9.6 10.7 7 13.2 9.6 15.7M14.4 10.7 17 13.2 14.4 15.7")),History:i(h("M20.8 12A8.75 8.75 0 1 1 3.3 12A8.75 8.75 0 1 1 20.8 12",.085)+o("M2.9 5.4V10H7.5M3.45 9.95A8.9 8.9 0 1 1 4.1 16M12 7.7V12.2L15.35 14.3")),Layers:F,Layers3:F,Activity:i(h("M2.1 12.5H6.9L10 4.6L14.3 19.6L17.3 11H21.9V16Q21.9 19.6 18.3 19.6H5.7Q2.1 19.6 2.1 16Z",.09)+o("M2.1 12.5H6.9L10 4.6L14.3 19.6L17.3 11H21.9")),Box:i(o(d1,.1)+h("M12 12 20.5 7.35V16.6L12 21.25Z",.21)+o("M3.5 7.35V16.6L12 21.25L20.5 16.6V7.35M12 12V21.25")),SquareTerminal:i(o(B,.09)+o("M6.8 8.55 10.45 12 6.8 15.45M13.15 15.45H17.4")),Terminal:i(o("M4 5.5 10.5 12 4 18.5M12 18.5H20"),2),PanelBottom:i(o(B)+h("M3 13.5H21V19.4H3Z",.2)+o("M3 13.5H21")),PanelLeft:i(o(B)+h("M3.2 4.6H9V19.4H3.2Z",.18)+o("M9 4V20")),Monitor:i(o("M5 3.5H19Q21.5 3.5 21.5 6V14Q21.5 16.5 19 16.5H5Q2.5 16.5 2.5 14V6Q2.5 3.5 5 3.5Z",.11)+o("M12 16.5V20.5M8 20.5H16")),Moon:i(o("M20.9 14A9.15 9.15 0 1 1 10 3.1A8.2 8.2 0 0 0 20.9 14Z",.17)),Sun:i(o("M16.5 12A4.5 4.5 0 1 1 7.5 12A4.5 4.5 0 1 1 16.5 12Z",.17)+o("M12 1.8V4M12 20V22.2M1.8 12H4M20 12H22.2M4.8 4.8 6.4 6.4M17.6 17.6 19.2 19.2M4.8 19.2 6.4 17.6M17.6 6.4 19.2 4.8")),Pin:i(o("M13 2.4 21.6 11M14.2 3.6 9.1 8.7Q5.8 8.3 3.8 10.6L13.4 20.2Q15.7 18.2 15.3 14.9L20.4 9.8",.14)+o("M8.6 15.4 2.6 21.4")),PinOff:i(o("M2.6 2.6 21.4 21.4M13 2.4 21.6 11M14.2 3.6 11 6.8M20.4 9.8 17.2 13M8.6 8.6Q5.8 8.3 3.8 10.6L13.4 20.2Q15.7 18.2 15.3 15.3M8.6 15.4 2.6 21.4")),Sparkles:i(o("M10.1 4Q11.3 11.6 18.4 13Q11.3 14.4 10.1 21.9Q8.8 14.4 1.9 13Q8.8 11.6 10.1 4Z",.16)+o("M18.8 2.2V7.8M16 5H21.6")),Workflow:i(o("M5 3H9Q11 3 11 5V9Q11 11 9 11H5Q3 11 3 9V5Q3 3 5 3ZM15 13H19Q21 13 21 15V19Q21 21 19 21H15Q13 21 13 19V15Q13 13 15 13Z",.15)+o("M7 11V14Q7 17 10 17H13")),KeyRound:i(o("M10.2 11.5A6.25 6.25 0 1 1 12.5 13.8L10.4 15.9H8V18.3H5.6V20.7H2.6V18.9Z",.12)+G(16.8,7.2,1.4)),Search:i(o("M17.8 10.45A7.35 7.35 0 1 1 3.1 10.45A7.35 7.35 0 1 1 17.8 10.45Z",.045)+o("M15.8 15.8 21 21"),1.8),Settings2:i(o("M3 7H6M12 7H21M3 17H12M18 17H21")+o("M12 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0M18 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0",.16)),CircleHelp:i(o("M21.2 12A9.2 9.2 0 1 1 2.8 12A9.2 9.2 0 1 1 21.2 12Z",.065)+o("M9.5 9.2C9.8 6.5 14.7 6.5 14.7 9.3C14.7 11.4 12 11.4 12 13.55")+G(12,16.6,1.08)),ArrowDownUp:i(o("M7.4 3.7V20.3M3.6 16.5 7.4 20.3 11.2 16.5M16.6 20.3V3.7M12.8 7.5 16.6 3.7 20.4 7.5"))};var t=e=>document.querySelector(e),p1={windows:'<path fill="currentColor" stroke="none" d="M1.8 4 10.7 2.7V11H1.8Zm10.3-1.5L22.2 1V11H12.1ZM1.8 12.5h8.9v8.8L1.8 20Zm10.3 0h10.1V23l-10.1-1.5Z"/>',github:'<path fill="currentColor" stroke="none" d="M12 1a11 11 0 0 0-3.48 21.43c.55.1.75-.24.75-.53v-2.05c-3.06.66-3.7-1.3-3.7-1.3-.5-1.27-1.22-1.6-1.22-1.6-.99-.69.08-.67.08-.67 1.1.08 1.68 1.14 1.68 1.14.98 1.68 2.57 1.19 3.2.91.1-.71.39-1.19.7-1.46-2.44-.28-5.01-1.22-5.01-5.44 0-1.2.43-2.19 1.14-2.96-.12-.28-.5-1.4.11-2.92 0 0 .93-.3 3.03 1.13a10.5 10.5 0 0 1 5.52 0c2.1-1.43 3.02-1.13 3.02-1.13.61 1.52.23 2.64.11 2.92.71.77 1.14 1.76 1.14 2.96 0 4.23-2.57 5.16-5.02 5.43.4.34.75 1.01.75 2.04v3c0 .3.2.64.76.53A11 11 0 0 0 12 1Z"/>',open:x.SquareTerminal,down:'<path d="m6 9 6 6 6-6"/>',book:'<path d="M12 6.3C9.6 4.4 5.2 4 2.5 4.9v14.2c3.5-1.1 7-.4 9.5 1.3 2.5-1.7 6-2.4 9.5-1.3V4.9C18.8 4 14.4 4.4 12 6.3Zm0 0v14" stroke-width="1.6"/>',play:'<circle cx="12" cy="12" r="9.3"/><path d="M10 8.75Q10 8 10.7 8.4l5.2 3.1q.8.5 0 1l-5.2 3.1q-.7.4-.7-.4Z" stroke="none" fill="currentColor"/>',save:'<path d="M3 15.5v2.8Q3 21 5.7 21h12.6q2.7 0 2.7-2.7v-2.8M12 3v12m-5-5 5 5 5-5"/>',shield:'<path d="M12 2Q9 4 4 5v6q0 7 8 11 8-4 8-11V5q-5-1-8-3Zm-3.6 9.4 2.5 2.5 4.9-5"/>',right:'<path d="m9 5.5 6.5 6.5L9 18.5"/>',left:'<path d="m15 5.5-6.5 6.5 6.5 6.5"/>',cancel:'<path d="M5 5 19 19M19 5 5 19"/>',question:'<circle cx="12" cy="12" r="9.3"/><path d="M9.3 9a2.8 2.8 0 1 1 4.2 2.6q-1.5.8-1.5 2m0 3h.01"/>',sun:x.Sun,moon:x.Moon},w=e=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+p1[e]+"</svg>";for(let e of document.querySelectorAll("[data-icon]:empty"))e.innerHTML=w(e.dataset.icon);var Z=document.documentElement,v=t(".hero canvas"),J="vela.entry.appearance",Y=matchMedia("(prefers-color-scheme: dark)"),L;try{L=localStorage.getItem(J)}catch{}function U(){let e=L?L==="dark":Y.matches,n=e?"dark":"light";Z.dataset.theme!==n&&(Z.dataset.theme=n,t('meta[name="theme-color"]').content=e?"#10151f":"#ffffff",e1(),t("#mode").innerHTML=w(e?"sun":"moon"),t("#mode").title=e?"切换至浅色模式":"切换至深色模式",t("#mode").setAttribute("aria-label",t("#mode").title))}U();Y.addEventListener("change",U);t("#mode").onclick=()=>{L=Z.dataset.theme==="dark"?"light":"dark",U();try{localStorage.setItem(J,L)}catch{}};var X;function e1(){v.getContext("2d")&&z(v)}new ResizeObserver(()=>{clearTimeout(X),X=setTimeout(()=>{let e=v.getBoundingClientRect();(v.width!==Math.ceil(Math.min(2400,e.width*2))||v.height!==Math.ceil(e.height*2))&&e1()},120)}).observe(t(".hero"));var m=t("dialog"),b=(e,n,r="soft")=>{let c=document.createElement("button");return c.type="button",c.className=r,c.textContent=e,c.onclick=()=>n(c),c};function A(e,n,r=[],c=""){m.className=c,t("#title").textContent=e,t("#body").innerHTML=n,t(".actions").replaceChildren(...r),m.open?t("#close").focus():m.showModal(),t("#body").scrollTop=0}var T=()=>m.close();t("#close").onclick=T;m.onclick=e=>{e.target===m&&T()};m.onclose=()=>{m.open||(m.onkeydown=null,t("#body").replaceChildren(),t(".actions").replaceChildren())};t("#preview").onclick=()=>t1();for(let e of document.querySelectorAll("[data-view]"))e.onclick=()=>t1(e.dataset.view);function t1(e){let n={light:"工作台",password:"密码登录","hosts-night":"管理服务器",git:"版本管理","files-day":"文件与代码","files-night":"深色文件",focus:"专注模式",focusdark:"深色专注",focuspty:"交互终端",run:"运行命令",night:"夜间模式",terminal:"终端面板",env:"运行环境",projects:"项目目录",monitor:"八卡监控"},r=JSON.parse(t("#samples").textContent),c=Object.keys(n);A("界面预览",`
-    <div class="viewport">
-      <button id="zoom" aria-label="放大截图" aria-pressed="false"><img id="screen" alt=""></button>
-    </div>
-    <div class="caption">
-      <div class="pager">
-        <button id="prev" class="round" aria-label="上一张"><i>${w("left")}</i></button>
-        <div class="viewPicker"><select aria-label="选择工作台界面"></select><i>${w("down")}</i></div>
-        <button id="next" class="round" aria-label="下一张"><i>${w("right")}</i></button>
-      </div>
-      <span>截图中的服务器与训练记录均为模拟数据</span>
-    </div>`,[],"gallery");let l=t(".pager select"),s=t("#screen");c.forEach((a,u)=>l.add(new Option(u+1+" / "+c.length+"　"+n[a],a)));let p=t(".viewport"),d=t("#zoom");function y(a){d.setAttribute("aria-pressed",String(a)),d.setAttribute("aria-label",a?"还原截图":"放大截图"),a||p.scrollTo(0,0)}d.onclick=a=>{if(d.getAttribute("aria-pressed")==="true")return y(!1);let u=s.getBoundingClientRect(),k=a.detail?(a.clientX-u.left)/u.width:.5,g=a.detail?(a.clientY-u.top)/u.height:.5;y(!0),p.scrollTo(k*s.clientWidth-p.clientWidth/2,g*s.clientHeight-p.clientHeight/2)};function C(a){y(!1),l.value=a,s.alt="Vela · "+n[a],s.src=r[a]}let f=a=>C(c[(l.selectedIndex+a+c.length)%c.length]);l.onchange=()=>C(l.value),t("#prev").onclick=()=>f(-1),t("#next").onclick=()=>f(1),m.onkeydown=a=>{a.target===l||!["ArrowLeft","ArrowRight"].includes(a.key)||(a.preventDefault(),f(a.key==="ArrowLeft"?-1:1))},C(e||(Z.dataset.theme==="dark"?"night":"light"))}function o1(e,n){let r=document.createElement("a");r.href=URL.createObjectURL(e),r.download=n,document.body.appendChild(r),r.click(),r.remove(),setTimeout(()=>URL.revokeObjectURL(r.href),12e3)}var u1=()=>Uint8Array.from(atob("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"),e=>e.charCodeAt(0)),h1=()=>o1(new Blob([u1()],{type:"application/zip"}),"Vela-Quickstart.zip"),n1;function E(){clearTimeout(n1),t("#status").hidden=!0}function m1(){E(),t("#missing").hidden=!0,t("#launchStatus").textContent="请允许浏览器打开 Vela",t("#tip").textContent="如果工作台已经打开，请切换到该窗口。",t("#status").hidden=!1,n1=setTimeout(()=>{t("#launchStatus").textContent="工作台没有打开？",t("#tip").textContent="首次使用请安装离线包。已安装可从 Windows 开始菜单启动。",t("#missing").hidden=!1},2300)}t("#open").onclick=m1;t("#hide").onclick=E;document.addEventListener("visibilitychange",()=>{document.hidden&&E()});function r1(){T(),t("#open").click()}async function f1(e){let n=t("#verify");e.disabled=!0;try{n.textContent="正在核对安装包…";let r;if(t("#pack"))r=Uint8Array.from(atob(t("#pack").textContent),l=>l.charCodeAt(0));else{let l=await fetch("./Vela-Setup-0.4.8-x64.exe",{cache:"no-store",credentials:"same-origin",mode:"same-origin",redirect:"error",referrerPolicy:"no-referrer"});if(!l.ok)throw Error("无法获取安装包。请刷新页面后重试。");r=new Uint8Array(await l.arrayBuffer())}if(!crypto.subtle)throw Error("请在支持 SHA-256 的安全浏览器环境中打开。");if(Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",r)),l=>l.toString(16).padStart(2,"0")).join("")!=="b9a8aff9210d4e843f865030ff98c28ca918db5c5337d56d7493a52a1026305c"||r.length!==3014568)throw Error("校验不一致，已停止下载。请重新打开网页再试。");o1(new Blob([r],{type:"application/octet-stream"}),"Vela-Setup-0.4.8-x64.exe"),n.textContent="安装包校验通过。请打开下载的 EXE，完成安装后返回这里打开工作台。"}catch(r){n.textContent=r.message||"下载失败，请重试。"}finally{e.disabled=!1}}function O(){E(),A("安装与更新",`
-    <h3>Vela 0.4.8 · Windows 10 / 11 x64</h3>
-    <p>首次使用请安装离线包，再返回这里打开工作台。已安装 0.4.8 的用户可以直接打开。</p>
+ </g>`}var f1={Server:D(!0),GitBranch:_(!0)},b={Server:D(!1),GitBranch:_(!1),ClipboardList:a(t("M15 6.5V5.2Q15 2.8 12.6 2.8H5.4Q3 2.8 3 5.2V14.1Q3 16.5 5.4 16.5H7",.12)+t("M9.7 6.5H18.3Q21 6.5 21 9.2V18.6Q21 21.3 18.3 21.3H9.7Q7 21.3 7 18.6V9.2Q7 6.5 9.7 6.5Z",.12)+t("M10.8 11.7H17.2M10.8 16H15.1"),1.65),PackageOpen:a(d("M3.3 8.1 12 12.8V22L3.3 17.35Z",.11)+d("M20.7 8.1 12 12.8V22L20.7 17.35Z",.28)+t("M7 5.9 3.7 7.65Q3.2 7.9 3.2 8.55V16.6Q3.2 17.3 3.9 17.7L11.35 21.6Q12 22 12.65 21.6L20.1 17.7Q20.8 17.3 20.8 16.6V8.55Q20.8 7.9 20.3 7.65L17 5.9M3.5 8.15 12 12.65 20.5 8.15M12 12.65V21.75M12 8.5V2M9 5 12 2 15 5"),1.65),ChartNoAxesColumn:F,AudioLines:F,House:a(t("M3.5 11Q3.5 9.95 4.3 9.2L10.7 3.6Q12 2.5 13.3 3.6L19.7 9.2Q20.5 9.95 20.5 11V17.5Q20.5 20.5 17.5 20.5H6.5Q3.5 20.5 3.5 17.5Z",.1)+t("M9.5 16.5H14.5")),FolderOpen:a(t(z,.06)+t("M2.5 12.7Q2.5 10 5.2 10H18.8Q21.5 10 21.5 12.7V17.5Q21.5 20 19 20H5Q2.5 20 2.5 17.5Z",.11)),Folders:a(t("M7.3 7.7V4.7Q7.3 2.7 9.3 2.7H12.2L14.7 5.1H19.6Q21.6 5.1 21.6 7.1V14.1Q21.6 16.1 19.6 16.1H17.3",.12)+t("M4.5 7.7H8.3L10.6 10H15.3Q17.3 10 17.3 12V19Q17.3 21 15.3 21H4.5Q2.5 21 2.5 19V9.7Q2.5 7.7 4.5 7.7Z",.1)),FolderCode:a(t(z,.1)+t("M9.6 10.7 7 13.2 9.6 15.7M14.4 10.7 17 13.2 14.4 15.7")),History:a(d("M20.8 12A8.75 8.75 0 1 1 3.3 12A8.75 8.75 0 1 1 20.8 12",.085)+t("M2.9 5.4V10H7.5M3.45 9.95A8.9 8.9 0 1 1 4.1 16M12 7.7V12.2L15.35 14.3")),Layers:N,Layers3:N,Activity:a(d("M2.1 12.5H6.9L10 4.6L14.3 19.6L17.3 11H21.9V16Q21.9 19.6 18.3 19.6H5.7Q2.1 19.6 2.1 16Z",.09)+t("M2.1 12.5H6.9L10 4.6L14.3 19.6L17.3 11H21.9")),Box:a(t(s1,.1)+d("M12 12 20.5 7.35V16.6L12 21.25Z",.21)+t("M3.5 7.35V16.6L12 21.25L20.5 16.6V7.35M12 12V21.25")),SquareTerminal:a(t(E,.09)+t("M6.8 8.55 10.45 12 6.8 15.45M13.15 15.45H17.4")),Terminal:a(t("M4 5.5 10.5 12 4 18.5M12 18.5H20"),2),PanelBottom:a(t(E)+d("M3 13.5H21V19.4H3Z",.2)+t("M3 13.5H21")),PanelLeft:a(t(E)+d("M3.2 4.6H9V19.4H3.2Z",.18)+t("M9 4V20")),Monitor:a(t("M5 3.5H19Q21.5 3.5 21.5 6V14Q21.5 16.5 19 16.5H5Q2.5 16.5 2.5 14V6Q2.5 3.5 5 3.5Z",.11)+t("M12 16.5V20.5M8 20.5H16")),Moon:a(t("M20.9 14A9.15 9.15 0 1 1 10 3.1A8.2 8.2 0 0 0 20.9 14Z",.17)),Sun:a(t("M16.5 12A4.5 4.5 0 1 1 7.5 12A4.5 4.5 0 1 1 16.5 12Z",.17)+t("M12 1.8V4M12 20V22.2M1.8 12H4M20 12H22.2M4.8 4.8 6.4 6.4M17.6 17.6 19.2 19.2M4.8 19.2 6.4 17.6M17.6 6.4 19.2 4.8")),Pin:a(t("M13 2.4 21.6 11M14.2 3.6 9.1 8.7Q5.8 8.3 3.8 10.6L13.4 20.2Q15.7 18.2 15.3 14.9L20.4 9.8",.14)+t("M8.6 15.4 2.6 21.4")),PinOff:a(t("M2.6 2.6 21.4 21.4M13 2.4 21.6 11M14.2 3.6 11 6.8M20.4 9.8 17.2 13M8.6 8.6Q5.8 8.3 3.8 10.6L13.4 20.2Q15.7 18.2 15.3 15.3M8.6 15.4 2.6 21.4")),Sparkles:a(t("M10.1 4Q11.3 11.6 18.4 13Q11.3 14.4 10.1 21.9Q8.8 14.4 1.9 13Q8.8 11.6 10.1 4Z",.16)+t("M18.8 2.2V7.8M16 5H21.6")),Workflow:a(t("M5 3H9Q11 3 11 5V9Q11 11 9 11H5Q3 11 3 9V5Q3 3 5 3ZM15 13H19Q21 13 21 15V19Q21 21 19 21H15Q13 21 13 19V15Q13 13 15 13Z",.15)+t("M7 11V14Q7 17 10 17H13")),KeyRound:a(t("M10.2 11.5A6.25 6.25 0 1 1 12.5 13.8L10.4 15.9H8V18.3H5.6V20.7H2.6V18.9Z",.12)+q(16.8,7.2,1.4)),Search:a(t("M17.8 10.45A7.35 7.35 0 1 1 3.1 10.45A7.35 7.35 0 1 1 17.8 10.45Z",.045)+t("M15.8 15.8 21 21"),1.8),Settings2:a(t("M3 7H6M12 7H21M3 17H12M18 17H21")+t("M12 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0M18 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0",.16)),CircleHelp:a(t("M21.2 12A9.2 9.2 0 1 1 2.8 12A9.2 9.2 0 1 1 21.2 12Z",.065)+t("M9.5 9.2C9.8 6.5 14.7 6.5 14.7 9.3C14.7 11.4 12 11.4 12 13.55")+q(12,16.6,1.08)),ArrowDownUp:a(t("M7.4 3.7V20.3M3.6 16.5 7.4 20.3 11.2 16.5M16.6 20.3V3.7M12.8 7.5 16.6 3.7 20.4 7.5"))};var o=e=>document.querySelector(e),d1={windows:'<path fill="currentColor" stroke="none" d="M1.8 4 10.7 2.7V11H1.8Zm10.3-1.5L22.2 1V11H12.1ZM1.8 12.5h8.9v8.8L1.8 20Zm10.3 0h10.1V23l-10.1-1.5Z"/>',github:'<path fill="currentColor" stroke="none" d="M12 1a11 11 0 0 0-3.48 21.43c.55.1.75-.24.75-.53v-2.05c-3.06.66-3.7-1.3-3.7-1.3-.5-1.27-1.22-1.6-1.22-1.6-.99-.69.08-.67.08-.67 1.1.08 1.68 1.14 1.68 1.14.98 1.68 2.57 1.19 3.2.91.1-.71.39-1.19.7-1.46-2.44-.28-5.01-1.22-5.01-5.44 0-1.2.43-2.19 1.14-2.96-.12-.28-.5-1.4.11-2.92 0 0 .93-.3 3.03 1.13a10.5 10.5 0 0 1 5.52 0c2.1-1.43 3.02-1.13 3.02-1.13.61 1.52.23 2.64.11 2.92.71.77 1.14 1.76 1.14 2.96 0 4.23-2.57 5.16-5.02 5.43.4.34.75 1.01.75 2.04v3c0 .3.2.64.76.53A11 11 0 0 0 12 1Z"/>',open:b.SquareTerminal,book:'<path d="M12 6.3C9.6 4.4 5.2 4 2.5 4.9v14.2c3.5-1.1 7-.4 9.5 1.3 2.5-1.7 6-2.4 9.5-1.3V4.9C18.8 4 14.4 4.4 12 6.3Zm0 0v14" stroke-width="1.6"/>',save:'<path d="M3 15.5v2.8Q3 21 5.7 21h12.6q2.7 0 2.7-2.7v-2.8M12 3v12m-5-5 5 5 5-5"/>',shield:'<path d="M12 2Q9 4 4 5v6q0 7 8 11 8-4 8-11V5q-5-1-8-3Zm-3.6 9.4 2.5 2.5 4.9-5"/>',external:'<path d="M6 18 18 6M7 6h11v11"/>',file:'<path d="M14 2.8H6a2 2 0 0 0-2 2v14.4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M12 11v7m-3-3 3 3 3-3"/>',right:'<path d="m9 5.5 6.5 6.5L9 18.5"/>',cancel:'<path d="M5 5 19 19M19 5 5 19"/>',sun:b.Sun,moon:b.Moon},X=e=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+d1[e]+"</svg>";for(let e of document.querySelectorAll("[data-icon]:empty"))e.innerHTML=X(e.dataset.icon);o("#pack")&&(o("#offline").hidden=!0);var R=document.documentElement,V=o(".hero canvas"),J="vela.entry.appearance",Y=matchMedia("(prefers-color-scheme: dark)"),C;try{C=localStorage.getItem(J)}catch{}function P(){let e=C?C==="dark":Y.matches,n=e?"dark":"light";R.dataset.theme!==n&&(R.dataset.theme=n,o('meta[name="theme-color"]').content=e?"#10151f":"#ffffff",e1(),o("#mode").innerHTML=X(e?"sun":"moon"),o("#mode").title=e?"切换至浅色模式":"切换至深色模式",o("#mode").setAttribute("aria-label",o("#mode").title))}P();Y.addEventListener("change",P);o("#mode").onclick=()=>{C=R.dataset.theme==="dark"?"light":"dark",P();try{localStorage.setItem(J,C)}catch{}};var K;function e1(){V.getContext("2d")&&j(V)}new ResizeObserver(()=>{clearTimeout(K),K=setTimeout(()=>{let e=V.getBoundingClientRect();(V.width!==Math.ceil(Math.min(2400,e.width*2))||V.height!==Math.ceil(e.height*2))&&e1()},120)}).observe(o(".hero"));var h=o("dialog"),f=(e,n,r="soft")=>{let i=document.createElement("button");return i.type="button",i.className=r,i.textContent=e,i.onclick=()=>n(i),i};function $(e,n,r=[],i=""){h.className=i,o("#title").textContent=e,o("#body").innerHTML=n,o(".actions").replaceChildren(...r),h.open?o("#close").focus():h.showModal(),o("#body").scrollTop=0}var L=()=>h.close();o("#close").onclick=L;h.onclick=e=>{e.target===h&&L()};h.onclose=()=>{h.open||(o("#body").replaceChildren(),o(".actions").replaceChildren())};function t1(e,n){let r=document.createElement("a");r.href=URL.createObjectURL(e),r.download=n,document.body.appendChild(r),r.click(),r.remove(),setTimeout(()=>URL.revokeObjectURL(r.href),12e3)}var p1=()=>Uint8Array.from(atob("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"),e=>e.charCodeAt(0)),h1=()=>t1(new Blob([p1()],{type:"application/zip"}),"Vela-Quickstart.zip"),o1;function w(){clearTimeout(o1),o("#status").hidden=!0}function u1(){w(),o("#missing").hidden=!0,o("#launchStatus").textContent="请允许浏览器打开 Vela",o("#tip").textContent="如果工作台已经打开，请切换到该窗口。",o("#status").hidden=!1,o1=setTimeout(()=>{o("#launchStatus").textContent="工作台没有打开？",o("#tip").textContent="首次使用请安装 Windows 版 Vela。已安装可从 Windows 开始菜单启动。",o("#missing").hidden=!1},2300)}o("#open").onclick=u1;o("#hide").onclick=w;document.addEventListener("visibilitychange",()=>{document.hidden&&w()});function n1(){L(),o("#open").click()}async function M1(e){let n=o("#verify");e.disabled=!0;try{n.textContent="正在核对安装包…";let r;if(o("#pack"))r=Uint8Array.from(atob(o("#pack").textContent),l=>l.charCodeAt(0));else{let l=await fetch("./Vela-Setup-0.4.9-x64.exe",{cache:"no-store",credentials:"same-origin",mode:"same-origin",redirect:"error",referrerPolicy:"no-referrer"});if(!l.ok)throw Error("无法获取安装包。请刷新页面后重试。");r=new Uint8Array(await l.arrayBuffer())}if(!crypto.subtle)throw Error("请在支持 SHA-256 的安全浏览器环境中打开。");if(Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",r)),l=>l.toString(16).padStart(2,"0")).join("")!=="269a521fba891648eca4cf390958a4be31c470fc32d62b9e357c898f4ea349fc"||r.length!==3016364)throw Error("校验不一致，已停止下载。请重新打开网页再试。");t1(new Blob([r],{type:"application/octet-stream"}),"Vela-Setup-0.4.9-x64.exe"),n.textContent="安装包校验通过。请打开下载的 EXE，完成安装后返回这里打开工作台。"}catch(r){n.textContent=r.message||"下载失败，请重试。"}finally{e.disabled=!1}}function U(){w(),$("安装与更新",`
+    <h3>Vela 0.4.9 · Windows 10 / 11 x64</h3>
+    <p>首次使用请下载安装包，安装后再返回这里打开工作台。新版资源监控支持同步查看 GPU 利用率和显存趋势。</p>
     <h3>从旧版升级</h3>
     <p>保存编辑、结束文件传输并退出旧版 Vela。运行安装包即可覆盖安装，保留连接配置和主机指纹。</p>
-    <details><summary>查看安装包 SHA-256</summary><code>b9a8aff9210d4e843f865030ff98c28ca918db5c5337d56d7493a52a1026305c</code></details>
+    <details><summary>查看安装包 SHA-256</summary><code>269a521fba891648eca4cf390958a4be31c470fc32d62b9e357c898f4ea349fc</code></details>
     <small>本页会在下载前核对安装包。此版本尚未进行 Windows 代码签名，请确认来源可信。</small>
-    <small id="verify" role="status"></small>`,[b("打开工作台",r1),b("下载离线包 · "+(3014568/1048576).toFixed(2)+" MiB",f1,"primary")])}t("#updates").onclick=O;t("#missing").onclick=O;function i1(e=0){A("使用指南",[["连接服务器","在 Windows 上安装并打开 Vela，添加 SSH 主机、用户名和可写的项目目录。首次登录请向管理员核对主机指纹。服务器需支持 SSH，文件传输和 ZIP 部署还需启用 SFTP。"],["保存与清除密码","在个人 Windows 账户的密码登录页勾选「记住密码」。登录成功后，密码保存在本机的 Windows 凭据管理器中。可在同一处清除，移除服务器记录也会清除对应密码。卸载前请单独清除。私钥与私钥口令仅供本次连接使用。"],["准备项目环境","在「运行环境」中选择已有 Conda 或 venv 环境，或为项目安装基础环境、科学计算或 MVML 训练依赖。"],["把项目交给模型","在已连接的工作台点击「复制项目说明」。分享前核对路径和环境，可在自定义说明中隐藏路径。把模型返回的完整 ZIP 拖入工作台，审核源码与命令后再部署。通过「运行记录」查看日志、图表并复制反馈。"],["后台运行与调试","在工作台的「运行命令」或「专注模式」核对命令、目录和环境，按 Ctrl + Enter 提交。确认服务器已启动后台任务后可断开，重连同一项目即可查看记录。交互终端适合调试，断连可能结束前台进程。"],["工作台无法打开？","请确认本机已安装 Windows x64 离线包，并允许浏览器打开 vela://open 链接。若浏览器阻止唤起，可从 Windows 开始菜单打开 Vela。找不到应用时，请重新安装。"]].map(([r,c],l)=>`<details ${l===e?"open":""}><summary>${r}</summary><p>${c}</p></details>`).join(""),[b("安装与更新",O),b("打开工作台",r1,"primary")]),e&&(t("#body").scrollTop=t("#body").scrollHeight)}t("#help").onclick=()=>i1();t("#trouble").onclick=()=>i1(5);t("#spec").onclick=()=>{let e=`## 交付给 Vela 的完整项目
+    <small id="verify" role="status"></small>`,[f("打开工作台",n1),f("下载安装包 · "+(3016364/1048576).toFixed(2)+" MiB",M1,"primary")])}o("#updates").onclick=U;o("#missing").onclick=U;function B(e=0){$("使用指南",[["连接服务器与使用终端","在 Windows 上安装并打开 Vela，添加 SSH 主机、用户名和可写的项目目录。首次登录请向管理员核对主机指纹。服务器需支持 SSH，文件传输和 ZIP 部署还需启用 SFTP。连接后，从「文件与代码」编辑文件，在「项目终端」中运行调试命令。"],["保存与清除密码","在个人 Windows 账户的密码登录页勾选「记住密码」。登录成功后，密码保存在本机的 Windows 凭据管理器中。可在同一处清除，移除服务器记录也会清除对应密码。卸载前请单独清除。私钥与私钥口令仅供本次连接使用。"],["准备项目环境","在「运行环境」中选择已有 Conda 或 venv 环境，或为项目安装基础环境、科学计算或 MVML 训练依赖。"],["把项目交给模型","在已连接的工作台点击「复制项目说明」。分享前核对路径和环境，可在自定义说明中隐藏路径。把模型返回的完整 ZIP 拖入工作台，审核源码与命令后再部署。通过「运行记录」查看日志、图表并复制反馈。"],["部署与后台运行","确认运行环境后，在「模型协作」中拖入项目 ZIP，审核文件和启动命令，再点击「部署并运行」。也可在「专注模式」核对命令、目录和环境，按 Ctrl + Enter 提交后台任务。确认服务器已启动后台任务后可断开，重连同一项目即可查看记录。交互终端适合调试，断连可能结束前台进程。"],["查看资源监控","从侧栏打开「资源监控」，选择最近 15、30 或 60 次采样。点击设备展开利用率和显存曲线，移动鼠标或用方向键对照同一时刻的读数。虚线表示没有采样数据，较长的采样间隔会压缩显示。"],["工作台无法打开？","请确认本机已安装 Windows x64 版 Vela，并允许浏览器打开 vela://open 链接。若浏览器阻止唤起，可从 Windows 开始菜单打开 Vela。找不到应用时，请重新安装。"]].map(([r,i],l)=>`<details ${l===e?"open":""}><summary>${r}</summary><p>${i}</p></details>`).join(""),[f("安装与更新",U),f("打开工作台",n1,"primary")]),e&&o("#body details[open]").scrollIntoView({block:"nearest"})}o("#help").onclick=()=>B();o("#trouble").onclick=()=>B(6);for(let e of document.querySelectorAll("[data-topic]"))e.onclick=()=>B(Number(e.dataset.topic));o("#spec").onclick=()=>{let e=`## 交付给 Vela 的完整项目
 按用户的目标修改项目，保留现有入口、库版本、命名约定、数据划分与评估口径。缺少必要源码或数据结构时，只问所缺信息。请提供可下载、可在新目录独立运行的完整 ZIP，并说明改动和验证结果。不要猜测接口或声称未执行的实验已通过。
 1. ZIP 根目录放 vela.json、入口文件、完整源码、依赖清单和简短 README。可包含 src/ 与 tests/。使用 UTF-8、单卷普通 ZIP 和相对路径，以存储或 Deflate 压缩。避免多层套壳、大小写同名、加密、链接及特殊文件。排除密钥、.env、.git、.vela、虚拟环境、缓存、数据与权重。压缩包 ≤ 64 MiB，解压后 ≤ 128 MiB，单文件 ≤ 32 MiB，含目录最多 2048 项。
 2. vela.json 是 UTF-8 JSON 对象，最大 16 KiB，无注释、无尾逗号。请提供三个字符串字段。name 是版本名（≤128 字符），command 是在新版本根目录执行的单行 Bash 启动命令（≤2048 字符），notes 说明改动、环境准备、验证和产物（≤4096 字符，可用转义换行）。示例如下，请按项目实际入口替换。
@@ -448,7 +406,7 @@ Vela 运行约定
 • 初始化后可直接 from vela_runtime import output_path, save_metrics, line_plot, save_figure。仅使用文件名，例如 save_metrics({"loss": 0.2})、line_plot([0.6, 0.4, 0.2], "loss.png")。output_path("table.csv") 返回 pathlib.Path。前述接口仅用标准库。
 • 安装 matplotlib 后可用 save_figure(fig, "curve.png")。未初始化时读取 os.environ["VELA_OUTPUT_DIR"] 自行保存结果。依赖请在 requirements.txt 声明。
 • 先给出低开销验证方式和正式命令。标准输出逐行刷新，示例格式为 Epoch 1/10  loss=0.23  AP=0.45  AUC=0.81。实际指标应注明数据集、划分和随机种子，避免将示例数字当成结果。非训练任务可输出进度与关键验收指标。
-• 结果尽量提供 UTF-8 metrics.json 和需要的 PNG 图表，日志写明相对路径。成功返回 0，失败用非零退出码并给可复现的错误。请勿打印凭据、样本隐私或带认证的 URL。用户可把 Vela 的命令、退出码、日志及结果摘要反馈给模型继续排查。`;A("模型交付规范",`
+• 结果尽量提供 UTF-8 metrics.json 和需要的 PNG 图表，日志写明相对路径。成功返回 0，失败用非零退出码并给可复现的错误。请勿打印凭据、样本隐私或带认证的 URL。用户可把 Vela 的命令、退出码、日志及结果摘要反馈给模型继续排查。`;$("模型交付规范",`
     <p>本页提供通用规范。要附上当前项目目录和运行环境，请连接服务器后在工作台点击「复制项目说明」。</p>
     <h3>交付一个完整的 ZIP</h3>
     <p>根目录放入口文件、源码、依赖清单、README 和 <code>vela.json</code>。压缩包最大 64 MiB，数据与权重单独传输。</p>
@@ -460,7 +418,7 @@ Vela 运行约定
     <h3>约定输入和输出目录</h3>
     <p>从 <code>VELA_PROJECT_ROOT</code> 读取项目数据。将 <code>metrics.json</code> 和图表写入 <code>VELA_OUTPUT_DIR</code>。</p>
     <details><summary>展开完整规范</summary><pre id="rules" tabindex="0"></pre></details>
-    <small id="copied" role="status"></small>`,[b("关闭",T),b("复制通用规范",async()=>{let n=t("#copied"),r=t("#rules");try{await navigator.clipboard.writeText(e),n.textContent="已复制通用规范，可粘贴给模型。"}catch{r.closest("details").open=!0,r.focus();let c=document.createRange();c.selectNodeContents(r);let l=getSelection();l.removeAllRanges(),l.addRange(c),n.textContent="已选中规范，请按 Ctrl+C 复制。"}},"primary")]),t("#rules").textContent=e};t("#example").onclick=h1;})();
+    <small id="copied" role="status"></small>`,[f("关闭",L),f("复制通用规范",async()=>{let n=o("#copied"),r=o("#rules");try{await navigator.clipboard.writeText(e),n.textContent="已复制通用规范，可粘贴给模型。"}catch{r.closest("details").open=!0,r.focus();let i=document.createRange();i.selectNodeContents(r);let l=getSelection();l.removeAllRanges(),l.addRange(i),n.textContent="已选中规范，请按 Ctrl+C 复制。"}},"primary")]),o("#rules").textContent=e};o("#example").onclick=h1;})();
 </script>
 </body>
 </html>
