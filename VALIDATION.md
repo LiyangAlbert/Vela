@@ -1,10 +1,12 @@
 # Vela 0.4.8 验证记录
 
-## GitHub Pages · r4
+## GitHub Pages · r5
 
-[官网](https://liyangalbert.github.io/Vela/)与[离线网页](https://github.com/LiyangAlbert/Vela/releases/download/v0.4.8/Vela-Web-0.4.8-r4.html)的层叠背景随主题重新绘制。首次打开跟随系统，手动选择后记住偏好。在 Chromium 中检查了浅色、深色、切回浅色及刷新后的显示。
+[官网](https://liyangalbert.github.io/Vela/)与[离线网页](https://github.com/LiyangAlbert/Vela/releases/download/v0.4.8/Vela-Web-0.4.8-r5.html)的层叠背景随主题重新绘制。首次打开跟随系统，手动选择后记住偏好。导航、启动按钮及资源卡片的图文间距随屏幕宽度调整。
 
-单文件网页共 7,257,823 字节，[SHA-256](https://github.com/LiyangAlbert/Vela/releases/download/v0.4.8/Vela-Web-0.4.8-r4.sha256) 为 `0e496c35a3e6e70fd5ade8bd0780f9dcf7d646a3a546c45c73f06db0cb9cb0d9`。安装包仍为 0.4.8。
+在 Chromium 中验证了主题切换与刷新后的显示，检查了 320、390、721、801、1021 和 1363 像素宽度下的排版。31 项 Node 测试通过。在线和离线版本的脚本策略、示例 ZIP、安装包及 15 张预览图均通过校验。
+
+单文件网页共 7,258,386 字节，[SHA-256](https://github.com/LiyangAlbert/Vela/releases/download/v0.4.8/Vela-Web-0.4.8-r5.sha256) 为 `ad93f5964105696c9177b09c72e4f2d58fd8dcea27767badaba2c1b1690de208`。安装包仍为 0.4.8。
 
 ## 历史网页 r3
 

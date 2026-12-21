@@ -2,7 +2,7 @@
 
 面向远程实验的 Windows 工作台。通过 SSH 连接 Linux 服务器，管理项目、部署代码，断开后可重连查看后台任务与结果。
 
-[Vela 官网](https://liyangalbert.github.io/Vela/) · [离线网页](https://github.com/LiyangAlbert/Vela/releases/download/v0.4.8/Vela-Web-0.4.8-r4.html) · [Windows 安装包](https://github.com/LiyangAlbert/Vela/releases/download/v0.4.8/Vela-Setup-0.4.8-x64.exe) · [运行接口](RUNTIME.md) · [文件校验](VALIDATION.md)
+[Vela 官网](https://liyangalbert.github.io/Vela/) · [离线网页](https://github.com/LiyangAlbert/Vela/releases/download/v0.4.8/Vela-Web-0.4.8-r5.html) · [Windows 安装包](https://github.com/LiyangAlbert/Vela/releases/download/v0.4.8/Vela-Setup-0.4.8-x64.exe) · [运行接口](RUNTIME.md) · [文件校验](VALIDATION.md)
 
 ## 首次连接
 
