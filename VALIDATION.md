@@ -1,8 +1,14 @@
 # Vela 0.4.8 验证记录
 
-## GitHub Pages · r3
+## GitHub Pages · r4
 
-[官网](https://liyangalbert.github.io/Vela/)与[离线网页](https://github.com/LiyangAlbert/Vela/releases/download/v0.4.8/Vela-Web-0.4.8-r3.html)均使用原版蓝色背景，保留工作台唤起、界面预览、规范复制与示例下载。网页不再接收或解析用户 ZIP。项目导入在本机工作台进行。
+[官网](https://liyangalbert.github.io/Vela/)与[离线网页](https://github.com/LiyangAlbert/Vela/releases/download/v0.4.8/Vela-Web-0.4.8-r4.html)的层叠背景随主题重新绘制。首次打开跟随系统，手动选择后记住偏好。在 Chromium 中检查了浅色、深色、切回浅色及刷新后的显示。
+
+单文件网页共 7,257,823 字节，[SHA-256](https://github.com/LiyangAlbert/Vela/releases/download/v0.4.8/Vela-Web-0.4.8-r4.sha256) 为 `0e496c35a3e6e70fd5ade8bd0780f9dcf7d646a3a546c45c73f06db0cb9cb0d9`。安装包仍为 0.4.8。
+
+## 历史网页 r3
+
+[离线网页](https://github.com/LiyangAlbert/Vela/releases/download/v0.4.8/Vela-Web-0.4.8-r3.html)使用深蓝色背景，保留工作台唤起、界面预览、规范复制与示例下载。网页不再接收或解析用户 ZIP。项目导入在本机工作台进行。
 
 单文件网页共 7,257,100 字节，[SHA-256](https://github.com/LiyangAlbert/Vela/releases/download/v0.4.8/Vela-Web-0.4.8-r3.sha256) 为 `d7e424ebb6f81422b698073cd74be1586c3bc9ae26ac41a66f3824fc40b0e3bc`。安装包与原版一致。运行 `node portal/check.mjs` 可检查网页内容、脚本策略、安装包与预览资源。
 

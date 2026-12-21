@@ -26,12 +26,17 @@ const icon=name=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke
 for(const el of document.querySelectorAll('[data-icon]')) el.innerHTML=icon(el.dataset.icon)
 
 const root=document.documentElement
+const canvas=$('.hero canvas')
 const modeKey='vela.entry.appearance',systemTheme=matchMedia('(prefers-color-scheme: dark)')
 let pref
 try{pref=localStorage.getItem(modeKey)}catch{}
 function appearance(){
   const dark=pref ? pref==='dark' : systemTheme.matches
-  root.dataset.theme=dark?'dark':'light'
+  const theme=dark?'dark':'light'
+  if(root.dataset.theme===theme)return
+  root.dataset.theme=theme
+  $('meta[name="theme-color"]').content=dark?'#10151f':'#ffffff'
+  renderRibbons()
   $('#mode').innerHTML=icon(dark?'sun':'moon')
   $('#mode').title=dark?'切换至浅色模式':'切换至深色模式'
   $('#mode').setAttribute('aria-label',$('#mode').title)
@@ -44,14 +49,12 @@ $('#mode').onclick=()=>{
   try{localStorage.setItem(modeKey,pref)}catch{}
 }
 
-// Repaint only when the hero actually changes size, including late font loads.
-const canvas=$('.hero canvas')
+// A change in the hero dimensions (e.g. after a font load) also needs a repaint.
 let paintTimer
 function renderRibbons(){
   if(!canvas.getContext('2d'))return
   paintSail(canvas)
 }
-renderRibbons()
 new ResizeObserver(()=>{
   clearTimeout(paintTimer)
   paintTimer=setTimeout(()=>{

@@ -8,12 +8,14 @@ const sha = (data, encoding = 'hex') => createHash('sha256').update(data).digest
 const setup = 'Vela-Setup-0.4.8-x64.exe'
 const exe = read('../../out/' + setup)
 const web = read('dist/index.html', 'utf8')
-const local = read('../../out/Vela-Web-0.4.8-r3.html', 'utf8')
+const local = read('../../out/Vela-Web-0.4.8-r4.html', 'utf8')
 assert(read('dist/' + setup).equals(exe), 'Installer copy differs from build output')
 
 const scripts = [...web.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
 assert.equal(scripts.length, 1)
 const js = scripts[0][1]
+// A constant esbuild override once removed the painter's runtime theme check.
+assert(js.includes('document.documentElement.dataset.theme') && web.includes('radial-gradient('), 'Missing adaptive ribbon artwork')
 assert(!/代码包检查|试用示例|<input\b[^>]*type="file"|ondragover|ondrop|ZIP 结构不完整/.test(web), 'Portal contains an upload or archive check')
 assert(web.includes('vela://open') && web.includes('## 交付给 Vela'), 'Launch link or handoff rules missing')
 assert(js.includes(sha(exe)) && js.includes(setup), 'Installer name or digest missing')

@@ -46,27 +46,36 @@ nav button {font-size:14px; font-weight:500; min-height:38px; padding:0 11px}
 main {flex:1; display:flex;flex-direction:column}
 nav .github svg {width:20px;height:20px}
 .hero {
-  background:linear-gradient(125deg,#282e3a,#213450);color:#f4f6fa;overflow:hidden;position:relative;isolation:isolate;
+  --platform:#536783;--platform-icon:#5077b8;--subtitle:#505c6e;--preview:#3e4d64;
+  background:radial-gradient(ellipse at 95% 22%,#c6d9ff,transparent 48%),
+             radial-gradient(ellipse at 74% 90%,#cee7ff,transparent 48%),
+             linear-gradient(115deg,#fbfcff 16%,#f3f7ff 54%,#e4eeff);
+  color:#20232a;overflow:hidden;position:relative;isolation:isolate;
   border-radius:26px; padding:clamp(36px,3.85vw,51px);
   min-height:clamp(310px,26vw,365px);display:flex;align-items:center;
   margin:5px 0 0;box-shadow:0 7px 28px -13px #1e376134,0 1px 2px #19305a0d;
 }
+[data-theme="dark"] .hero {
+  --platform:#c4cfdf;--platform-icon:#c4cfdf;--subtitle:#c6d1e0;--preview:#e1e8f4;
+  background:linear-gradient(125deg,#282e3a,#213450);color:#f4f6fa;
+}
 .hero canvas {position:absolute;inset:-2.5% auto auto 0;z-index:-1;display:block;width:103%;height:105%;pointer-events:none}
-.version {font:550 14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.01em;color:#c4cfdf;gap:9px}
-.version i svg {width:17px;height:17px}
+.version {font:550 14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.01em;color:var(--platform);gap:9px}
+.version i svg {color:var(--platform-icon);width:17px;height:17px}
 h1 {font-size:clamp(43px,3.75vw,54px);line-height:1.26;font-weight:680;letter-spacing:-.044em;margin:19px 0 13px -.04em}
-.intro p {font-size:clamp(16px,1.33vw,18px);color:#c6d1e0;line-height:1.7;letter-spacing:.003em}
+.intro p {font-size:clamp(16px,1.33vw,18px);color:var(--subtitle);line-height:1.7;letter-spacing:.003em}
 .cta {gap:14px; margin-top:30px}
 .soft,.primary {padding:0 19px; min-height:41px; font-size:14px; font-weight:550; border-radius:11px; border:1px solid var(--line); background:var(--surface); box-shadow:var(--low)}
 .primary {background:var(--key); color:var(--kin); border-color:var(--edge); box-shadow:inset 0 1px #ffffff26,0 3px 7px #101a3021,0 1px 2px #101a3014}
 .cta>* {min-height:48px; padding:0 21px;font-size:16px;border-radius:13px;gap:10px}
 .cta i svg {width:20px;height:20px}
-.cta .primary {
+.cta .primary {font-weight:600}
+[data-theme="dark"] .cta .primary {
   color:#1a222e;background:linear-gradient(155deg,#fff,#ebeff6 66%,#dbe2ed);
-  border-color:#ffffff73;font-weight:600;
+  border-color:#ffffff73;
   box-shadow:inset 0 1px 0 #fffc,0 2px 5px #0f1c322b,0 4px 10px #0f1c3211;
 }
-#preview {color:#e1e8f4;font-weight:500;font-size:15px;padding-inline:13px}
+#preview {color:var(--preview);font-weight:500;font-size:15px;padding-inline:13px}
 #preview i svg {width:18px;height:18px}
 .tour {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:clamp(24px,4.1vh,48px) 0}
 .tour button {position:relative;justify-content:center;text-align:left;gap:16px;min-height:88px;border-radius:16px}
@@ -144,7 +153,8 @@ dialog.gallery {width:min(1150px,94vw)}
 .pager select {appearance:none; padding:8px 33px 8px 12px;background:var(--faint); color:var(--ink);font:inherit;border:0;border-radius:8px;cursor:pointer}
 #body .caption {margin-top:12px; display:flex;justify-content:space-between;gap:12px;align-items:center;color:var(--muted);font-size:13px}
 @media (hover:hover) {
-  #preview:hover {background:#ffffff14;color:white}
+  #preview:hover {background:#284f910e;color:#152d51}
+  [data-theme="dark"] #preview:hover {background:#ffffff14;color:white}
   .tour button:hover strong,footer a:hover {color:var(--blue)}
   .tour button:hover i {transform:translateY(-2px)}
   nav button:hover,.round:hover {background:var(--faint);color:var(--ink)}
