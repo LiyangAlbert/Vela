@@ -38,17 +38,19 @@ async function entry(api, path) {
   return found.exists ? found : null;
 }
 
-async function readChunks(api, path, max, signal, sink) {
+async function readChunks(api, path, max, signal, sink, opening) {
   let offset = 0, total, mtime;
   do {
     cancel(signal);
-    const length = Math.min(CHUNK, total === undefined ? max + 1 : total - offset);
-    const r = await api('read', {path, offset, length});
+    const first = offset === 0 && opening?.block;
+    const length = Math.min(opening?.block ? 4 * CHUNK : CHUNK, total === undefined ? max + 1 : total - offset);
+    const r = first || await api('read', {path, offset, length});
     cancel(signal);
     if (!Number.isSafeInteger(r.size) || r.size < 0) throw Error('文件大小无效');
     if (total === undefined) {
       total = r.size; mtime = r.mtime;
       if (total > max) throw Error('文件超过 ' + Math.round(max / CHUNK) + ' MiB 限制');
+      if (opening && (opening.meta.size !== total || opening.meta.mtime !== mtime)) throw Error('打开时远端文件发生变化，请重试');
     } else if (r.size !== total || r.mtime !== mtime) {
       throw Error('读取过程中远端文件发生变化，请重试');
     }
@@ -61,27 +63,37 @@ async function readChunks(api, path, max, signal, sink) {
   return total;
 }
 
-export async function readText(api, path, max = 2 * CHUNK) {
+export async function readText(api, path, max = 2 * CHUNK, opening) {
   const decoder = new TextDecoder('utf-8', {fatal: true, ignoreBOM: true});
   let text = '';
   await readChunks(api, checked(path), max, null, (chunk, done, total) => {
     if (chunk.includes(0)) throw Error('二进制文件，请下载查看');
     try { text += decoder.decode(chunk, {stream: done < total}); }
     catch { throw Error('文件不是 UTF-8 文本，请下载查看'); }
-  });
+  }, opening);
   return text;
 }
 
 async function put(api, path, source, offset, opts) {
   const size = source.size ?? source.byteLength;
   if (size && offset === size) return;
+  let block = CHUNK;
   do {
+    await opts.checkpoint?.();
     cancel(opts.signal);
-    const end = Math.min(offset + CHUNK, size);
+    const end = Math.min(offset + block, size);
     const data = source instanceof Uint8Array ? source.subarray(offset, end) : new Uint8Array(await source.slice(offset, end).arrayBuffer());
     if (data.length !== end - offset) throw Error('本地文件发生变化，请重新选择');
     cancel(opts.signal);
+    const started = Date.now();
     const result = await api('write', {path, data: encode(data), offset, exclusive: !offset, mode: opts.mode ?? 0o600});
+    // On long transfers, amortize RPC overhead while keeping the pause
+    // boundary short on slower links. Do not pre-buffer the next block.
+    if (opts.adaptive && size >= 8 * CHUNK) {
+      const latency = Date.now() - started;
+      if (latency < 650) block = Math.min(4 * CHUNK, block * 2);
+      if (latency > 2400) block = Math.max(CHUNK, block / 2);
+    }
     if (!offset) opts.created?.();
     if (result.size !== end) throw Error('远端写入长度不一致，请重试');
     offset = end;
@@ -101,10 +113,12 @@ async function partialPath(path, file) {
 async function verifiedOffset(api, path, file, partial, opts) {
   if (!partial) return 0;
   if (partial.link || partial.dir || partial.size > file.size) throw Error('检测到冲突的临时文件，请先检查 ' + path);
+  opts.onPhase?.('verify', {verifyTotal: partial.size});
   const seen = await readChunks(api, path, file.size, opts.signal, async (bytes, done, total) => {
     const local = new Uint8Array(await file.slice(done - bytes.length, done).arrayBuffer());
     if (bytes.length !== local.length || bytes.some((v, i) => v !== local[i])) throw Error('中断的文件内容不一致，已保留原文件 ' + path);
     opts.onProgress?.(done, file.size, path, 'verify');
+    await opts.checkpoint?.();
   });
   return seen;
 }
@@ -119,21 +133,36 @@ async function sendFile(api, path, source, opts, resumable) {
     const existing = await entry(api, path);
     if (existing?.dir || existing?.link) throw Error('目标是目录或符号链接，无法覆盖');
     if (existing && !opts.replace) throw Error('远端已存在同名文件');
+    if (opts.expectedSize != null && (!existing || existing.size !== opts.expectedSize)) throw Error('目标文件已改变，请重新确认');
     if (existing && opts.expectedMtime !== undefined && existing.mtime !== opts.expectedMtime) throw Error('文件已在远端修改，请重新打开后再保存');
     temp = resumable ? await partialPath(path, source) : join(dirname(path), '.vela-' + unique() + '.part');
     const partial = resumable ? await entry(api, temp) : null;
     const offset = await verifiedOffset(api, temp, source, partial, opts);
+    cancel(opts.signal);
+    opts.onPhase?.('transfer', {resumed: offset});
     if (!partial || offset !== source.size) {
       if (partial && !offset) await api('remove', {path: temp});
       await put(api, temp, source, offset, {
         signal: opts.signal,
+        checkpoint: opts.checkpoint,
+        adaptive: resumable,
         mode: existing?.perm === undefined ? 0o600 : existing.perm & 0o777,
         created: () => { created = true; },
         onProgress: (done, total) => opts.onProgress?.(done, total, path)
       });
     }
+    await opts.checkpoint?.();
     cancel(opts.signal);
-    await api('move', {path: temp, to: path, replace: !!existing && !!opts.replace});
+    if (existing && opts.replace) {
+      const latest = await entry(api, path);
+      if (!latest || latest.dir || latest.link || latest.mtime !== existing.mtime || latest.size !== existing.size)
+        throw Error('目标文件在传输期间发生变化，未覆盖。请重新确认。');
+    }
+    await opts.beforePublish?.(path);
+    cancel(opts.signal);
+    opts.onPhase?.('finalize', {});
+    await api('move', {path: temp, to: path, replace: !!existing && !!opts.replace,
+      expected: {dir:false, size:source.size ?? source.byteLength}});
     return path;
   } catch (error) {
     if (created && !resumable) await api('remove', {path: temp}).catch(() => {});
@@ -159,11 +188,14 @@ export async function download(api, path, opts = {}) {
   const name = basename(path).replace(/[<>:"/\\|?*]/g, '_').replace(/[. ]+$/, '') || 'download';
   let handle, writer;
   if (globalThis.showSaveFilePicker && opts.picker !== false) {
+    opts.onPhase?.('picker', {});
     try { handle = await globalThis.showSaveFilePicker({suggestedName: name}); }
     catch (err) {
       if (!['SecurityError', 'NotSupportedError'].includes(err?.name)) throw err;
     }
   }
+  cancel(opts.signal);
+  opts.onPhase?.('transfer', {localName: handle?.name || name, browser: !handle});
   const parts = [];
   try {
     if (handle) writer = await handle.createWritable();
@@ -172,6 +204,8 @@ export async function download(api, path, opts = {}) {
       else parts.push(bytes);
       opts.onProgress?.(done, total, path);
     });
+    cancel(opts.signal);
+    opts.onPhase?.('finalize', {});
     if (writer) await writer.close();
     else {
       const link = document.createElement('a'), url = URL.createObjectURL(new Blob(parts, {type: 'application/octet-stream'}));
@@ -250,6 +284,8 @@ export async function deploy(api, root, files, opts = {}) {
       await api('mkdir', {path});
       created.push(path);
     }
+    cancel(opts.signal);
+    opts.onPhase?.('transfer', {target});
     const worker = async () => {
       try {
         while (!failure && next < files.length) {
@@ -264,12 +300,14 @@ export async function deploy(api, root, files, opts = {}) {
               opts.onProgress?.(done, size, file.path);
             }
           });
+          opts.onFileDone?.(file.path);
         }
       } catch (error) { failure ||= error; }
     };
     await Promise.all(Array.from({length: Math.min(files.length, 4)}, worker));
     if (failure) throw failure;
     cancel(opts.signal);
+    opts.onPhase?.('finalize', {});
     await api('move', {path: stage, to: target, replace: false});
     return target;
   } catch (error) {
@@ -345,18 +383,18 @@ export function imageInfo(path, b) {
   reject();
 }
 
-export async function readImage(api, path, signal) {
+export async function readImage(api, path, signal, opening) {
   path=checked(path);
   if (!imageName(path)) throw Error('仅预览 PNG、JPEG 和 WebP 静态图片');
   cancel(signal);
-  const f=await entry(api, path);
+  const f=opening?.meta ?? await entry(api, path);
   if (!f || f.dir || f.link || (f.mode && !f.mode.startsWith('-'))) throw Error('请选择普通图片文件');
   if (!Number.isSafeInteger(f.size) || f.size<24 || f.size>imageLimit) throw Error('仅预览 8 MiB 以内的完整图片');
   const bytes=new Uint8Array(f.size);
   await readChunks(api, path, imageLimit, signal, (data, offset, size)=>{
     if(size!==f.size) throw Error('图片已变化，请重试');
     bytes.set(data,offset-data.length);
-  });
+  }, opening);
   const info=imageInfo(path,bytes);
   return {...info,blob:new Blob([bytes],{type:info.type})};
 }

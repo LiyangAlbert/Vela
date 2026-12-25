@@ -45,7 +45,32 @@ function branchGlyph(small){
  </g>`
 }
 export const compactMarks={Server:serverGlyph(true),GitBranch:branchGlyph(true)}
+// Large collaboration actions use filled silhouettes. The counters are true
+// cutouts so their colour follows the card in both themes and on hover.
+const solid=d=>'<path fill="currentColor" fill-rule="evenodd" stroke="none" d="'+d+'"/>'
+const collaboration={
+ CopyBrief:
+  face('M5.7 16.7H5.5C3.32 16.7 2.3 15.62 2.3 13.43V5.48C2.3 3.22 3.42 2.1 5.68 2.1H13.08C15.28 2.1 16.39 3.14 16.39 5.31V5.47H10.82C7.45 5.47 5.7 7.22 5.7 10.59Z',.43)+
+  solid('M10.85 7H18.12Q21.65 7 21.65 10.53V18.5Q21.65 22 18.12 22H10.85Q7.3 22 7.3 18.5V10.53Q7.3 7 10.85 7Z '+
+        'M11.15 11.57a.88.88 0 0 0 0 1.76H17.8a.88.88 0 0 0 0-1.76Z M11.15 15.7a.88.88 0 0 0 0 1.76H15.4a.88.88 0 0 0 0-1.76Z'),
+ ImportBundle:
+  face('M1.8 14.45Q1.8 13.45 2.21 12.58L4.95 6.32Q5.61 4.88 7.01 4.88H7.19a.98.98 0 0 1 0 1.96Q6.89 6.84 6.74 7.21L4.17 13.03H1.98ZM22.2 14.45Q22.2 13.45 21.79 12.58L19.05 6.32Q18.39 4.88 16.99 4.88H16.81a.98.98 0 0 0 0 1.96Q17.11 6.84 17.26 7.21L19.83 13.03H22.02Z',.5)+
+  symbol(path('M12 2.72V12.18M8.67 8.93 12 12.26 15.33 8.93'),2.1)+
+  solid('M2.03 12.96H7.09C8.1 12.96 8.32 13.37 8.74 14.23L9 14.75Q9.44 15.61 10.57 15.61H13.43Q14.56 15.61 15 14.75L15.26 14.23C15.68 13.37 15.9 12.96 16.91 12.96H21.97Q22.2 13.55 22.2 14.45V17.79Q22.2 21.23 18.73 21.23H5.27Q1.8 21.23 1.8 17.79V14.45Q1.8 13.55 2.03 12.96Z'),
+ ResultFeedback:
+  solid('M7.34 3.18H16.66Q22.08 3.18 22.08 8.6V13.12Q22.08 18.55 16.66 18.55H11.19L6.66 21.78C5.88 22.34 5.3 21.9 5.49 20.98L6.08 18.43Q1.92 17.84 1.92 13.12V8.6Q1.92 3.18 7.34 3.18Z '+
+        'M6.82 11.38a1.06 1.06 0 0 1 2.12 0V14a1.06 1.06 0 0 1-2.12 0Z M10.94 7.64a1.06 1.06 0 0 1 2.12 0V14a1.06 1.06 0 0 1-2.12 0Z M15.06 9.48a1.06 1.06 0 0 1 2.12 0V14a1.06 1.06 0 0 1-2.12 0Z')
+}
 export const marks={
+ FolderTree:symbol(path('M5 3.6V15a3 3 0 0 0 3 3h8M5 8h11')+dot(18,8,2.55)+dot(18,18,2.55),1.9),
+ FileSidebar:symbol(path(panel)+face('M3.3 4.7H9V19.3H3.3Z',.22)+path('M9 4V20')),
+ FileInspector:symbol(path(panel)+face('M15 4.7H20.6V19.3H15Z',.22)+path('M15 4V20')),
+ FileInfo:symbol(path('M21.4 12A9.4 9.4 0 1 1 2.6 12A9.4 9.4 0 1 1 21.4 12Z',.065)+dot(12,7.7,1.15)+path('M10.7 11.2H12.2V16.3M10.5 16.3H13.9')),
+ FileRows:symbol(path('M8.3 5.7H20.4M8.3 12H20.4M8.3 18.3H20.4')+dot(3.8,5.7,1.3)+dot(3.8,12,1.3)+dot(3.8,18.3,1.3)),
+ FileTiles:symbol([3.3,13.7].flatMap(x=>[3.3,13.7].map(y=>'<rect x="'+x+'" y="'+y+'" width="7" height="7" rx="1.85" fill="currentColor" fill-opacity=".1"/>')).join('')),
+ FileOrder:symbol(path('M3.4 5H14.1M3.4 10.3H11.6M3.4 15.6H8.6M17.4 5V19.3M13.5 15.4 17.4 19.3 21.3 15.4')),
+ FileFind:symbol(path('M17.45 10.4A7.05 7.05 0 1 1 3.35 10.4A7.05 7.05 0 0 1 17.45 10.4ZM15.55 15.55 21 21'),1.9),
+ ...collaboration,
  Server:serverGlyph(false),GitBranch:branchGlyph(false),
  ClipboardList:symbol(path('M15 6.5V5.2Q15 2.8 12.6 2.8H5.4Q3 2.8 3 5.2V14.1Q3 16.5 5.4 16.5H7',.12)+path('M9.7 6.5H18.3Q21 6.5 21 9.2V18.6Q21 21.3 18.3 21.3H9.7Q7 21.3 7 18.6V9.2Q7 6.5 9.7 6.5Z',.12)+path('M10.8 11.7H17.2M10.8 16H15.1'),1.65),
  PackageOpen:symbol(face('M3.3 8.1 12 12.8V22L3.3 17.35Z',.11)+face('M20.7 8.1 12 12.8V22L20.7 17.35Z',.28)+path('M7 5.9 3.7 7.65Q3.2 7.9 3.2 8.55V16.6Q3.2 17.3 3.9 17.7L11.35 21.6Q12 22 12.65 21.6L20.1 17.7Q20.8 17.3 20.8 16.6V8.55Q20.8 7.9 20.3 7.65L17 5.9M3.5 8.15 12 12.65 20.5 8.15M12 12.65V21.75M12 8.5V2M9 5 12 2 15 5'),1.65),

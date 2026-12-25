@@ -1,11 +1,29 @@
 import './resources.css'
+import './gpu-view.css'
 import {$,ic,esc,empty,btn,actions,state as s} from './ui.js'
+import {withProcesses,processCards,processDetails,processCount} from './gpu-view.js'
 import {known,ratio,percent,capacity,freeLabel,gpuRows,gpuTotals,sortedRows} from './metrics.js'
 import {clock,history} from './trends.js'
 
-const titles={index:'设备',util:'利用率',peak:'峰值',vram:'显存占用',free:'剩余显存',temp:'温度'}
+const titles={index:'设备',util:'利用率',peak:'峰值',vram:'显存占用',free:'剩余显存',count:'进程',temp:'温度'}
 const limits=[15,30,60]
-let sort='index',asc=true,opened=null,epoch,limit=60
+const expanded=new Set()
+let sort='index',asc=true,opened=null,epoch,limit=60,mode='table'
+
+function switcher(){
+  const option=(id,label)=>`<button data-act="rmMode" data-val="${id}" data-remember="mode-${id}" aria-pressed="${mode===id}">${label}</button>`
+  return `<div class="rm-switch" role="group" aria-label="GPU 视图">${option('table','总览')}${option('process','进程')}</div>`
+}
+actions.rmMode=(_,value)=>{
+  if(!['table','process'].includes(value)||mode===value)return
+  mode=value
+  renderMonitor()
+}
+actions.rmMore=(_,id)=>{
+  if(expanded.has(+id))expanded.delete(+id)
+  else expanded.add(+id)
+  renderMonitor()
+}
 
 function header(){
   return Object.entries(titles).map(([key,title])=>{
@@ -17,7 +35,8 @@ function header(){
 
 function details(g,charts,count,mixed){
   const slider=count?`role="slider" aria-label="GPU ${g.index} 历史读数，左右键查看" aria-valuemin="1" aria-valuemax="${count}" tabindex="0" data-remember="history-${g.index}"`:''
-  return `<tr class="rm-detail"><td colspan="6">
+  return `<tr class="rm-detail" id="rm-detail-${g.index}"><td colspan="7">
+    ${processDetails(g,expanded)}
     <div class="rm-detail-meta${charts.gapLabel?' rm-has-gap':''}">
       ${mixed?'<span>'+esc(g.name)+'</span>':''}
       <span class="rm-extra-peak">采样峰值 ${percent(g.peak)}</span>
@@ -34,13 +53,14 @@ function gpuLine(g,charts,count,mixed){
   const ctl=`data-act="rmRow" data-val="${id}"`
   const ram=esc(capacity(g.used,g.total))
   return `<tr class="rm-row${active?' rm-open':''}" ${ctl}>
-    <th scope="row" class="rm-index"><button ${ctl} data-remember="gpu-${id}" aria-expanded="${active}" ${active?'aria-controls="rm-history-'+id+'"':''} aria-label="${display}，${active?'收起':'展开'}趋势" title="${esc(g.name)} · 查看趋势">${ic('ChevronRight',14)}<span>${display}${name}</span></button></th>
+    <th scope="row" class="rm-index"><button ${ctl} data-remember="gpu-${id}" aria-expanded="${active}" ${active?'aria-controls="rm-detail-'+id+'"':''} aria-label="${display}，${active?'收起':'展开'}进程与趋势" title="${esc(g.name)} · 查看进程与趋势">${ic('ChevronRight',14)}<span>${display}${name}</span></button></th>
     <td class="rm-util"><div class="rm-util-body"><strong>${percent(g.util)}</strong>${charts.plot(g.trend,'rm-u-'+id)}</div></td>
     <td class="rm-peak">${percent(g.peak)}</td>
     <td class="rm-vram" title="${ram}"><div class="rm-vram-body"><strong>${percent(g.vram)}</strong>
       <span class="rm-bar${known(g.vram)?'':' rm-unknown'}" aria-hidden="true"><i style="width:${known(g.vram)?Math.max(0,Math.min(100,g.vram)):0}%"></i></span><span class="rm-units">${ram}</span>
     </div></td>
     <td class="rm-free">${freeLabel(g.free)}</td>
+    <td class="rm-count">${processCount(g)}</td>
     <td class="rm-temp">${known(g.temp)?g.temp+' °C':'—'}</td>
    </tr>${active?details(g,charts,count,mixed):''}`
 }
@@ -57,7 +77,7 @@ actions.rmRow=(_,id)=>{
 
 export function renderMonitor(){
   if(s.page!=='monitor')return
-  if(epoch!==s.epoch){epoch=s.epoch;sort='index';asc=true;opened=null;limit=60}
+  if(epoch!==s.epoch){epoch=s.epoch;sort='index';asc=true;opened=null;limit=60;mode='table';expanded.clear()}
   const view=$('#view'),stats=s.stats
   // Replacing a focused button after a mouse click would draw the keyboard
   // focus ring over the whole row. Restore it only for keyboard navigation.
@@ -89,7 +109,7 @@ export function renderMonitor(){
     metric('ram','MemoryStick','内存占用',p=>ratio(p.mem,p.memTotal),capacity(stats.mem,stats.memTotal)),
     metric('disk','HardDrive','磁盘占用',p=>p.disk,'项目分区 · '+s.root)
   ].join('')
-  const rows=gpuRows(stats.gpus||[],samples)
+  const rows=withProcesses(gpuRows(stats.gpus||[],samples),s.gpuSnapshot)
   const current=rows.find(g=>g.index===opened)
   if(!current)opened=null
   const inspected=current?Number($('#rm-history-'+current.index,view)?.dataset.inspected):NaN
@@ -98,15 +118,17 @@ export function renderMonitor(){
   const model=rows.length?(mixed?rows.length+' 张 · 混合型号':rows.length+' × '+rows[0].name):''
   const summary=(known(all.average)?'<span>平均利用率 <b>'+percent(all.average)+'</b></span>':'')+
     (known(all.total)?'<span>显存已用 <b>'+esc(capacity(all.used,all.total))+'</b></span>':'')
-  const table=rows.length?`<div class="rm-tablebox"><table class="rm-table${mixed?' rm-mixed':''}" aria-label="GPU 资源监控">
+  const cards=mode==='process'&&rows.length>0
+  const body=cards?processCards(rows,expanded):rows.length?`<div class="rm-tablebox"><table class="rm-table${mixed?' rm-mixed':''}" aria-label="GPU 资源监控">
     <thead><tr>${header()}</tr></thead><tbody>${sortedRows(rows,sort,asc).map(g=>gpuLine(g,charts,samples.length,mixed)).join('')}</tbody>
     </table></div>`:'<div class="rm-no-gpu">'+ic('Gauge',19)+'未读取到 NVIDIA GPU 数据，请检查驱动和 nvidia-smi 是否可用。</div>'
   view.innerHTML=`<div class="pane rm">${title}<div class="rm-overview">${overview}</div>
-    <div class="rm-heading"><div><h2>GPU</h2><span class="rm-model" title="${esc(model)}">${esc(model)}</span></div><div class="rm-aggregate">${summary}</div></div>
-    ${table}
-    <div class="rm-caption"><span>${ic('Clock3',13)}${charts.period} · ${samples.length} 次采样</span><span>${charts.note()||(rows.length?'点击设备查看趋势':'')}</span></div>
+    <div class="rm-heading"><div><h2>GPU</h2><span class="rm-model" title="${esc(model)}">${esc(model)}</span></div>
+      <div class="rm-controls"><div class="rm-aggregate">${summary}</div>${rows.length?switcher():''}</div></div>
+    ${body}
+    <div class="rm-caption"><span>${ic('Clock3',13)}${charts.period} · ${samples.length} 次采样</span><span>${cards?'仅显示当前账号可见的计算进程':charts.note()||(rows.length?'点击设备查看进程与趋势':'')}</span></div>
     </div>`
-  if(current)charts.bind($('.rm-detail-charts',view),current,inspected)
+  if(!cards&&current)charts.bind($('.rm-detail-charts',view),current,inspected)
   $('.rm-range select',view).onchange=e=>{
     limit=Number(e.target.value)
     renderMonitor()

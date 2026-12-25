@@ -189,14 +189,14 @@ with sync_playwright() as p:
     check_marks(False)
     def check_files(dark):
         nav('files')
-        page.wait_for_selector('.vf-paper')
+        page.wait_for_selector('#fm-info .fm-visual .fa-art')
         page.wait_for_selector('.vf-row')
         page.wait_for_selector('#toasts .toast',state='detached')
         page.mouse.move(1,1)
         snap('files-night' if dark else 'files-day')
-        assert page.locator('.vf-welcome .vf-paper').count()==1
-        assert page.locator('.vf-welcome [data-act=vfNew]').is_visible()
-        assert page.locator('.vf-welcome [data-act=upload]').is_visible()
+        assert page.locator('#fm-info .fm-visual .fa-art').count()==1
+        assert page.locator('.vf-path [data-act=vfCreate]').is_visible()
+        assert page.locator('.vf-path [data-act=upload]').is_visible()
         assert page.locator('.brand svg[aria-label=Vela]').count()==1
         assert page.locator('.brand').evaluate('e => e.scrollWidth <= e.offsetWidth + 1')
         nav('home')

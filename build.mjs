@@ -10,7 +10,7 @@ for(const a of ['vela.png','Vela-Quickstart.zip'])fs.copyFileSync('assets/'+a,di
 fs.writeFileSync(dir+'index.html',fs.readFileSync('web/index.html','utf8').replace('<!--server-paint-->',serverPaint()+serverPaint(true)))
 const names=new Set()
 for(const f of Object.keys(result.metafile.inputs))if(f.includes('node_modules/')){const a=f.split('node_modules/').pop().split('/');names.add(a.slice(0,a[0].startsWith('@')?2:1).join('/'))}
-let notice='Vela 0.4.9 · Third-party notices\n'
+let notice='Vela 0.5.10 · Third-party notices\n'
 for(const name of names){
  const p='node_modules/'+name+'/',pkg=JSON.parse(fs.readFileSync(p+'package.json'))
  const f=fs.readdirSync(p).find(f=>/^license(\.(md|txt))?$/i.test(f))

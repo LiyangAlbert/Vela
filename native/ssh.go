@@ -36,16 +36,19 @@ type Engine struct {
 }
 
 type remoteClient struct {
-	session string
-	cli     *ssh.Client
-	files   *sftp.Client
-	done    chan struct{}
-	once    sync.Once
-	slots   chan struct{}
-	termMu  sync.Mutex
-	terms   map[string]*interactive
-	fileMu  [64]sync.Mutex
-	seed    maphash.Seed
+	session   string
+	cli       *ssh.Client
+	files     *sftp.Client
+	done      chan struct{}
+	once      sync.Once
+	slots     chan struct{}
+	treeSlots chan struct{}
+	termMu    sync.Mutex
+	terms     map[string]*interactive
+	fastMu    sync.Mutex
+	copies    map[string]*fastWorker
+	fileMu    [64]sync.Mutex
+	seed      maphash.Seed
 }
 
 type sshArgs struct {
@@ -56,11 +59,21 @@ type sshArgs struct {
 	Host, User, Password, Key, Passphrase, Pin string
 	Port                                       int
 	Cmd, Path, To, Data, ID, Init              string
+	Action                                     string
+	Preview                                    string
+	Move, RenameOnly, Kept                     bool
+	Limit                                      int
 	Timeout                                    float64
 	Offset                                     int64
 	Length, Cols, Rows                         int
 	Replace, Exclusive                         bool
 	Mode                                       *uint32
+	NoFollow, Commit                           bool
+	Project                                    string
+	Entries                                    []deleteEntry
+	Paths                                      []string
+	Expected                                   *copySnapshot
+	Destination                                *copySnapshot
 }
 
 type resultMap map[string]any
@@ -118,7 +131,7 @@ func (e *Engine) Call(op string, b json.RawMessage) (any, error) {
 	default:
 	}
 	if op == "session" {
-		return resultMap{"sftp": r.files != nil}, nil
+		return resultMap{"sftp": r.files != nil, "backgroundCopy": true}, nil
 	}
 	select {
 	case r.slots <- struct{}{}:
@@ -131,9 +144,21 @@ func (e *Engine) Call(op string, b json.RawMessage) (any, error) {
 		return r.run(a)
 	case "ptyOpen", "ptyRead", "ptyWrite", "ptyResize", "ptyClose":
 		return r.terminal(op, a)
-	case "stat", "list", "read", "write", "move", "mkdir", "remove":
+	case "fastStep":
+		return r.fastStep(a)
+	case "deleteStep":
+		return r.deleteStep(a)
+	case "bgList", "bgControl":
+		return r.backgroundQuery(op, a)
+	case "stat", "list", "treeList", "read", "write", "move", "mkdir", "remove", "copyCheck", "copyBlock", "compareBlock", "removeVerified", "fastOpen", "bgStart", "deleteOpen", "removeChecked":
 		if r.files == nil {
 			return nil, errors.New("服务器未启用 SFTP，仍可使用 SSH 终端")
+		}
+		if op == "treeList" {
+			return r.treeList(a.Paths)
+		}
+		if op == "deleteOpen" {
+			return r.deleteOpen(a)
 		}
 		return r.fileOp(op, a)
 	default:
@@ -257,7 +282,8 @@ func openRemote(a sshArgs) (*remoteClient, resultMap, error) {
 	_ = socket.SetDeadline(time.Time{})
 	r := &remoteClient{
 		cli: ssh.NewClient(conn, chans, reqs), slots: make(chan struct{}, 16),
-		terms: make(map[string]*interactive), done: make(chan struct{}), seed: maphash.MakeSeed(),
+		treeSlots: make(chan struct{}, treeBatchMax),
+		terms:     make(map[string]*interactive), done: make(chan struct{}), seed: maphash.MakeSeed(),
 	}
 	guard := time.AfterFunc(25*time.Second, r.close)
 	home := ""
@@ -282,14 +308,18 @@ func openRemote(a sshArgs) (*remoteClient, resultMap, error) {
 		r.close()
 		return nil, nil, errors.New("读取服务器工作目录超时")
 	}
-	return r, resultMap{"home": home, "host": host, "user": user, "pin": seen, "algo": algo, "sftp": r.files != nil}, nil
+	return r, resultMap{"home": home, "host": host, "user": user, "pin": seen, "algo": algo, "sftp": r.files != nil, "backgroundCopy": true}, nil
 }
 
 func (r *remoteClient) close() {
 	if r == nil {
 		return
 	}
-	r.once.Do(func() { close(r.done); _ = r.cli.Close() })
+	r.once.Do(func() {
+		close(r.done)
+		_ = r.cli.Close()
+		r.stopCopies()
+	})
 }
 
 func (r *remoteClient) keepAlive() {
@@ -389,14 +419,15 @@ func validRemote(pathname string) bool {
 
 func (r *remoteClient) fileOp(op string, a sshArgs) (any, error) {
 	f := r.files
-	if !validRemote(a.Path) || (op == "move" && !validRemote(a.To)) {
+	pair := op == "move" || op == "copyCheck" || op == "copyBlock" || op == "compareBlock" || op == "removeVerified" || op == "fastOpen" || op == "bgStart"
+	if !validRemote(a.Path) || (pair && !validRemote(a.To)) {
 		return nil, errors.New("请使用服务器的绝对路径")
 	}
 	if a.Offset < 0 || a.Offset > 1<<60 {
 		return nil, errors.New("文件偏移超出范围")
 	}
 	if op != "read" && op != "list" && op != "stat" {
-		if path.Clean(a.Path) == "/" || (op == "move" && path.Clean(a.To) == "/") {
+		if path.Clean(a.Path) == "/" || (pair && path.Clean(a.To) == "/") {
 			return nil, errors.New("禁止更改根目录")
 		}
 		// Independent uploads can run concurrently. Lock both sides of a rename
@@ -404,7 +435,7 @@ func (r *remoteClient) fileOp(op string, a sshArgs) (any, error) {
 		stripe := func(name string) uint64 { return maphash.String(r.seed, path.Clean(name)) % uint64(len(r.fileMu)) }
 		first := stripe(a.Path)
 		second := first
-		if op == "move" {
+		if pair {
 			second = stripe(a.To)
 			if second < first {
 				first, second = second, first
@@ -419,7 +450,56 @@ func (r *remoteClient) fileOp(op string, a sshArgs) (any, error) {
 	}
 	guard := time.AfterFunc(180*time.Second, r.close)
 	defer guard.Stop()
+	if a.NoFollow && (op == "list" || op == "read" || op == "mkdir" || op == "remove") {
+		name := a.Path
+		if op == "list" {
+			if !cleanSFTPPath(name) {
+				return nil, errors.New("目录路径无效")
+			}
+			if err := plainBranch(f, name); err != nil {
+				return nil, err
+			}
+		}
+		if op == "mkdir" {
+			if !cleanSFTPPath(name) {
+				return nil, errors.New("目录路径无效")
+			}
+			name = path.Dir(name)
+		}
+		st, err := plainEntry(f, name)
+		if err != nil {
+			return nil, err
+		}
+		if (op == "list" || op == "mkdir") && !st.IsDir() || (op == "read" && st.IsDir()) {
+			return nil, errors.New("文件类型已改变，请刷新目录")
+		}
+		if op == "list" && a.Project != "" {
+			if err := checkDeletePath(name, a.Project); err != nil {
+				return nil, err
+			}
+			if err := checkDeleteMount(f, name); err != nil {
+				return nil, err
+			}
+		}
+	}
 	switch op {
+	case "fastOpen":
+		return r.fastOpen(a)
+	case "bgStart":
+		return r.backgroundStart(a)
+	case "copyCheck":
+		info, err := checkRemotePair(f, a)
+		if err == nil && !a.Commit {
+			info["fastCopy"] = true
+			info["backgroundCopy"] = true
+		}
+		return info, err
+	case "copyBlock":
+		return copyRemoteBlock(f, a)
+	case "compareBlock":
+		return compareRemoteBlock(f, a)
+	case "removeVerified":
+		return removeVerified(f, a)
 	case "stat":
 		fi, err := f.Lstat(a.Path)
 		if os.IsNotExist(err) {
@@ -430,6 +510,18 @@ func (r *remoteClient) fileOp(op string, a sshArgs) (any, error) {
 		}
 		info := remoteInfo(fi)
 		info["exists"] = true
+		// Opt in only for an explicit editor open. Ordinary metadata lookups
+		// (including listing, copy and save preflights) never fetch contents.
+		text := a.Preview == "text" && fi.Size() >= 0 && fi.Size() <= 2<<20
+		image := a.Preview == "image" && fi.Size() >= 24 && fi.Size() <= 8<<20
+		if (text || image) && fi.Mode().IsRegular() && cleanSFTPPath(a.Path) {
+			block, err := readRemoteBlock(f, a.Path, 0, blockMax, fi)
+			if err != nil {
+				info["previewError"] = err.Error()
+			} else {
+				info["previewBlock"] = block
+			}
+		}
 		return info, nil
 	case "list":
 		files, err := f.ReadDir(a.Path)
@@ -441,7 +533,7 @@ func (r *remoteClient) fileOp(op string, a sshArgs) (any, error) {
 		for _, fi := range files[:limit] {
 			entries = append(entries, remoteInfo(fi))
 		}
-		return resultMap{"entries": entries, "truncated": limit < len(files)}, nil
+		return resultMap{"entries": entries, "truncated": limit < len(files), "treeList": true}, nil
 	case "read":
 		if a.Length == 0 {
 			a.Length = blockMax
@@ -449,24 +541,7 @@ func (r *remoteClient) fileOp(op string, a sshArgs) (any, error) {
 		if a.Length < 0 || a.Length > blockMax {
 			return nil, errors.New("单次读取上限 4 MiB")
 		}
-		fd, err := f.Open(a.Path)
-		if err != nil {
-			return nil, err
-		}
-		defer fd.Close()
-		st, err := fd.Stat()
-		if err != nil {
-			return nil, err
-		}
-		if !st.Mode().IsRegular() {
-			return nil, errors.New("请选择普通文件")
-		}
-		data := make([]byte, min(int64(a.Length), max(0, st.Size()-a.Offset)))
-		n, err := fd.ReadAt(data, a.Offset)
-		if err != nil && err != io.EOF {
-			return nil, err
-		}
-		return resultMap{"data": base64.StdEncoding.EncodeToString(data[:n]), "size": st.Size(), "mtime": st.ModTime().Unix(), "perm": st.Mode().Perm()}, nil
+		return readRemoteBlock(f, a.Path, a.Offset, a.Length, nil)
 	case "write":
 		if len(a.Data) > base64.StdEncoding.EncodedLen(blockMax) {
 			return nil, errors.New("单次写入上限 4 MiB")
@@ -526,6 +601,15 @@ func (r *remoteClient) fileOp(op string, a sshArgs) (any, error) {
 		}
 		return resultMap{"size": a.Offset + int64(n)}, nil
 	case "move":
+		var before os.FileInfo
+		if a.Expected != nil {
+			// Verify the staged file under the same path locks as the rename.
+			fi, err := f.Lstat(a.Path)
+			if err != nil || !a.Expected.matches(fi) {
+				return nil, errors.New("临时文件已改变，未覆盖目标")
+			}
+			before = fi
+		}
 		if a.Replace {
 			if _, ok := f.HasExtension("posix-rename@openssh.com"); ok {
 				return resultMap{"ok": true}, f.PosixRename(a.Path, a.To)
@@ -535,13 +619,23 @@ func (r *remoteClient) fileOp(op string, a sshArgs) (any, error) {
 			if a.Replace {
 				return nil, errors.New("此服务器不支持原子替换，请另存为新文件")
 			}
-			return nil, errors.New("目标已存在")
+			return nil, &moveError{"exists"}
 		} else if !os.IsNotExist(err) {
 			return nil, err
 		}
-		return resultMap{"ok": true}, f.Rename(a.Path, a.To)
+		return resultMap{"ok": true}, renameNoReplace(f, a.Path, a.To, before)
 	case "mkdir":
-		return resultMap{"ok": true}, f.Mkdir(a.Path)
+		if err := f.Mkdir(a.Path); err != nil {
+			return nil, err
+		}
+		if a.NoFollow && a.Mode != nil && *a.Mode == 0700 {
+			// Keep staging directories private before writing any children.
+			if err := f.Chmod(a.Path, 0700); err != nil {
+				_ = f.RemoveDirectory(a.Path)
+				return nil, err
+			}
+		}
+		return resultMap{"ok": true}, nil
 	case "remove":
 		st, err := f.Lstat(a.Path)
 		if err != nil {
@@ -553,8 +647,37 @@ func (r *remoteClient) fileOp(op string, a sshArgs) (any, error) {
 			err = f.Remove(a.Path)
 		}
 		return resultMap{"ok": true}, err
+	case "removeChecked":
+		return removeChecked(f, a)
 	}
 	return nil, errors.New("无效的文件操作")
+}
+
+func readRemoteBlock(f *sftp.Client, name string, offset int64, length int, expected os.FileInfo) (resultMap, error) {
+	fd, err := f.Open(name)
+	if err != nil {
+		return nil, err
+	}
+	defer fd.Close()
+	st, err := fd.Stat()
+	if err != nil {
+		return nil, err
+	}
+	if !st.Mode().IsRegular() {
+		return nil, errors.New("请选择普通文件")
+	}
+	if expected != nil && (expected.Size() != st.Size() || !expected.ModTime().Equal(st.ModTime())) {
+		return nil, errors.New("打开时远端文件发生变化，请重试")
+	}
+	data := make([]byte, min(int64(length), max(0, st.Size()-offset)))
+	n, err := fd.ReadAt(data, offset)
+	if err != nil && err != io.EOF {
+		return nil, err
+	}
+	if expected != nil && n != len(data) {
+		return nil, errors.New("读取不完整，请重试")
+	}
+	return resultMap{"data": base64.StdEncoding.EncodeToString(data[:n]), "size": st.Size(), "mtime": st.ModTime().Unix(), "perm": st.Mode().Perm()}, nil
 }
 
 func remoteInfo(fi os.FileInfo) resultMap {

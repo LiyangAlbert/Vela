@@ -8,6 +8,7 @@ import (
 	"embed"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"io"
 	"log"
 	"net"
@@ -20,7 +21,7 @@ import (
 	"time"
 )
 
-const version = "0.4.9"
+const version = "0.5.10"
 
 //go:embed static/*
 var resources embed.FS
@@ -134,7 +135,12 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	h.Set("Content-Type", "application/json; charset=utf-8")
 	enc := json.NewEncoder(w)
 	if e != nil {
-		enc.Encode(map[string]any{"error": e.Error()})
+		message := map[string]any{"error": e.Error()}
+		var move *moveError
+		if errors.As(e, &move) {
+			message["errorKind"] = move.Kind
+		}
+		enc.Encode(message)
 	} else {
 		enc.Encode(map[string]any{"result": res})
 	}

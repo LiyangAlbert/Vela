@@ -1,0 +1,17 @@
+.dialog.fm-delete{width:min(456px,100%)}
+.fm-delete [hidden]{display:none!important}
+.fd-where,.fd-selected>div,.fd-summary{display:flex;align-items:center;gap:9px}
+.fd-where{font-size:12px;color:var(--dim);line-height:1.6;margin-bottom:12px}
+.fd-where bdi,.fd-selected bdi,.fd-error{white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
+.fd-selected{display:grid;gap:8px;background:var(--soft);border-radius:13px;padding:12px 15px;max-height:min(27vh,200px);overflow:auto}
+.fd-selected>div{font-size:15px;font-weight:560;line-height:1.6;gap:12px}
+.fd-selected.fd-many>div{font-size:13px;font-weight:490;gap:9px}
+.fd-selected small,.fd-summary,.fd-note,.fd-progress span{color:var(--dim);font-size:12.5px;line-height:1.75}
+.fd-summary{margin:14px 0 5px;min-height:23px;flex-wrap:wrap;gap:1px 9px}
+.fd-summary strong{font-weight:560;color:var(--ink);font-size:13px;overflow-wrap:anywhere}
+.fd-summary span:not(.spinner){margin-left:auto}
+.fd-progress progress{accent-color:var(--accent);width:100%;height:8px;margin-top:12px}
+.fd-progress span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fd-error{color:var(--red);line-height:1.6;font-size:13px;margin-top:6px}
+.fm-delete footer button.danger{background:#c53c39;color:white;border:none}
+@media(max-width:420px){.fm-delete .dhead h2{font-size:17px}.fd-summary strong{font-size:12px}}

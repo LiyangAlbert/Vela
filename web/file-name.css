@@ -1,0 +1,9 @@
+bdi.vf-name{display:inline-block;max-width:100%;min-width:0;vertical-align:bottom;overflow:hidden}
+.vf-name>vf-label{display:block;position:relative;white-space:pre;overflow:hidden;text-overflow:ellipsis}
+.vf-name>vf-label>.vf-full{display:block;width:max-content;white-space:pre;overflow:visible;text-overflow:clip}
+.vf-name>vf-label[data-visible]>.vf-full{opacity:0}
+.vf-name>vf-label[data-visible]::after{
+  content:attr(data-visible);
+  content:attr(data-visible) / '';
+  position:absolute;inset:0;pointer-events:none;user-select:none;
+}

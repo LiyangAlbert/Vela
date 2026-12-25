@@ -1,0 +1,124 @@
+/* File types stay secondary to the filename, with a single shared selection tint. */
+#fm-filters{position:relative;display:flex;flex:none;align-items:center;gap:3px;margin:0 16px 8px;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--hair) transparent}
+#fm-filters button{height:27px;padding:0 10px;flex:none;white-space:nowrap;gap:6px;font-size:12px;border-radius:8px;color:var(--label)}
+#fm-filters button span{font-size:11px;font-variant-numeric:tabular-nums;color:var(--dim)}
+#fm-filters button:hover{background:var(--soft)}
+#fm-filters button[data-act=vfFilters]{display:none;padding-inline:6px;width:26px}
+@container listing (min-width:701px) and (max-width:1060px){
+  #fm-filters:has(button:nth-child(10)) button:nth-child(n+8)[aria-pressed=false]{display:none}
+  #fm-filters:has(button:nth-child(10)) button[data-act=vfFilters]{display:flex}
+}
+@container listing (max-width:700px){
+  #fm-filters button:nth-child(n+5)[aria-pressed=false]{display:none}
+  #fm-filters:has(button:nth-child(6)) button[data-act=vfFilters]{display:flex}
+}
+@container listing (max-width:478px){
+  #fm-filters button:nth-child(n+4)[aria-pressed=false]{display:none}
+  #fm-filters:has(button:nth-child(5)) button[data-act=vfFilters]{display:flex}
+}
+@container listing (max-width:370px){
+  #fm-filters button:nth-child(n+3)[aria-pressed=false]{display:none}
+  #fm-filters:has(button:nth-child(4)) button[data-act=vfFilters]{display:flex}
+}
+#fm-filters button[aria-pressed=true],.vf-path [data-act=vfPair][aria-pressed=true]{background:var(--fm-soft);color:var(--accent);font-weight:560}
+#fm-filters button[aria-pressed=true] span{color:inherit;opacity:.86}
+#fm-info .fm-info-quick{align-self:center;margin:-13px 0 12px}
+#fm-info .fm-info-quick .btn{color:var(--accent);font-size:12px}
+.fm-stack{display:flex;align-items:center;justify-content:center;padding-right:0}
+.fm-stack svg:not(:first-child){margin-left:-39px}
+.fm-stack svg:nth-child(2){margin-top:7px}
+.fm-stack svg:nth-child(3){margin-top:14px}
+#vela-files.fm-grid .vf-row .fm-title{gap:7px;padding-top:2px}
+#vela-files.fm-grid .vf-row{border-radius:14px}
+#vela-files.fm-grid .vf-row .fm-size{margin-top:2px}
+.vf-row .fm-title bdi{min-width:0;text-align:left}
+#vela-files.fm-paired .vf-work{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}
+#fm-pair{display:flex;flex-direction:column;min-width:0;min-height:0;border-radius:17px;background:var(--surface);box-shadow:var(--shadow);overflow:hidden;container:pair/inline-size}
+#fm-pair>header,#fm-pair>footer,.pair-filter,.pair-title,.pair-path,.pair-filter label,#pair-total{display:flex;align-items:center;gap:5px;flex:none}
+#fm-pair>header{padding:16px 14px 10px;min-width:0;height:60px}
+.pair-title{font-weight:560;gap:7px;margin-inline:3px 1px;font-size:13px}
+.pair-title svg{color:var(--accent)}
+#fm-pair .pair-path{flex:0 1 auto;min-width:0;line-height:30px;border-radius:8px;padding:0 7px;font-size:12.5px;color:var(--label)}
+.pair-path span,.pair-row bdi,#pair-action span,.pair-places :is(bdi,small){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pair-path span{text-align:left;min-width:0}
+.pair-places{display:grid;gap:3px;margin-top:14px}
+.pair-places button{display:flex;gap:10px;border-radius:9px;padding:10px;min-width:0;justify-content:flex-start;color:var(--label)}
+.pair-places button:hover{background:var(--soft)}
+.pair-places bdi{max-width:54%;font-size:13px;flex:none}
+.pair-places small{margin-left:auto;font-size:12px;color:var(--dim)}
+.fm-grid #fm-cols{display:none}
+#vela-files.fm-grid #vf-list{padding-top:7px}
+#vela-files.fm-grid .vf-row:not(:hover,:focus-within,.fm-checked) :is(.fm-check,.icon){opacity:0}
+#vela-files.fm-grid .vf-row .fm-title:has(.fa-folder) ~ .fm-size{font-size:0}
+#vela-files.fm-grid .vf-row .fm-title:has(.fa-folder) ~ .fm-size:after{content:'文件夹';font-size:11px}
+.vf-drop span{overflow-wrap:anywhere;padding:0 20px;text-align:center;max-width:100%}
+@media(pointer:coarse){#vela-files.fm-grid .vf-row:not(:hover,:focus-within,.fm-checked) :is(.fm-check,.icon){opacity:.55}}
+.pair-path:hover,.pair-row:hover,.pair-row:focus-visible{background:var(--soft)}
+#fm-pair .btn.icon{width:27px;flex:none}
+#fm-pair .pair-filter{padding:0 16px 10px;height:40px;gap:7px}
+#fm-pair .pair-filter label{flex-direction:row;min-width:0;flex:0 1 260px;height:30px;padding:0 10px;border-radius:9px;background:var(--soft);gap:8px;color:var(--dim)}
+.pair-cols{display:flex;align-items:center;justify-content:space-between;flex:none;height:34px;margin-bottom:3px;padding:0 20px;color:var(--dim);font-size:12px;font-weight:500;overflow:hidden;scrollbar-gutter:stable;scrollbar-width:thin;background:color-mix(in srgb,var(--soft) 68%,transparent)}
+.pair-cols span{display:flex;align-items:center;gap:5px}
+.pair-cols svg{color:var(--accent)}
+@container browser (min-width:653px){
+  #vela-files.fm-paired .vf-side #fm-filters[hidden]{display:flex!important;visibility:hidden}
+}
+#fm-pair input#pair-query{color:var(--ink);min-width:0;font-size:12.5px;padding:3px 0;box-shadow:none!important;border:none;background:transparent;outline:none}
+.pair-filter label:focus-within{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+#pair-total{margin-left:auto;color:var(--dim);font-size:12px;white-space:nowrap}
+#pair-rows{flex:1;min-height:0;overflow:auto;padding:0 10px 7px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-gutter:stable}
+.pair-row{width:100%;text-align:left;gap:10px;padding:0 10px;display:flex;align-items:center;justify-content:flex-start;font-size:13.5px;font-weight:500;border-radius:9px;height:43px;color:var(--ink)}
+.pair-row small{margin-left:auto;font-size:12px;font-weight:400;color:var(--dim);white-space:nowrap}
+.pair-rel{display:inline-flex;font-size:10.8px;white-space:nowrap;flex:none;align-items:center;color:var(--dim);font-weight:450}
+.pair-rel:not(.both){color:var(--accent);background:var(--fm-soft);font-weight:500;border-radius:6px;padding:2px 6px}
+.pair-row .pair-rel.only{color:var(--green);background:color-mix(in srgb,var(--green) 10%,transparent)}
+.pair-rel:is(.type,.size){color:var(--amber);background:color-mix(in srgb,var(--amber) 11%,transparent)}
+#fm-pair>footer{padding:0 4px;margin:0 14px;height:52px;border-top:1px solid var(--hair);color:var(--dim);font-size:12px;gap:7px}
+#pair-action span{margin-right:auto}
+#fm-pair>footer .btn{flex:none;font-size:12px}
+#vela-files .fm-over{background:var(--fm-soft);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--accent) 55%,transparent)}
+#fm-pair.fm-over{background:color-mix(in srgb,var(--surface) 91%,var(--accent))}
+@container listing (max-width:570px){
+  #fm-filters{margin:0 10px 5px;gap:1px}
+  #fm-filters button{height:26px;font-size:11.5px;padding:0 8px}
+}
+@container listing (max-width:390px){
+  .pair-rel:not(.both){font-size:0;padding:0;width:7px;height:7px;background:currentColor}
+  #vela-files .vf-search{flex:1;padding-inline:7px}
+  #vela-files .vf-search>svg{display:none}
+}
+@container pair (max-width:435px){
+  #fm-pair>header{gap:1px;padding-inline:9px}
+  .pair-title{font-size:12px;gap:4px}
+  #fm-pair>footer .btn{padding-inline:8px}
+  #fm-pair>footer{margin-inline:9px;gap:4px}
+  .pair-row{gap:7px;font-size:13px}
+  .pair-row .pair-rel.both{display:none}
+}
+@container pair (max-width:335px){
+  .pair-title svg,#fm-pair>footer .btn svg{display:none}
+  #fm-pair .pair-filter{padding-inline:10px}
+  .pair-row{padding:0 3px}
+  .pair-cols{padding-inline:13px}
+}
+@container fm (max-width:850px){
+  .vf-path>button[data-act=vfPair]{font-size:0;padding:0;gap:0;width:29px}
+}
+@container fm (max-width:680px){
+  #vela-files.fm-paired .vf-work{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(249px,1.15fr) minmax(204px,1fr);gap:10px;overflow:auto}
+  #fm-pair>header{height:42px;padding-block:7px 5px}
+  #fm-pair .pair-filter{height:36px;padding-block:0 6px}
+  .pair-cols{display:none}
+  #fm-pair>footer{height:43px}
+  .pair-row{height:36px}
+}
+@container fm (max-width:615px){
+  #vela-files .vf-path .fm-divider{margin:0}
+  #vela-files .vf-path .btn.icon{width:26px}
+  #vela-files .vf-path .fm-upload{margin-left:0}
+  #vela-files .vf-path .btn:not(.icon):not([data-act=vfPair]){padding-inline:8px}
+}
+@container fm (max-width:355px){
+  #vela-files .vf-path .btn:not(.icon):not([data-act=vfPair]){font-size:11px;padding-inline:5px;gap:4px}
+  #vela-files .vf-path .btn.icon{width:23px}
+}

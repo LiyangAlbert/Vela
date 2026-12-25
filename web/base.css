@@ -169,12 +169,12 @@ h1{font-size:27px;letter-spacing:-.8px}
 .lane{display:flex;align-items:center;gap:16px;padding:21px clamp(17px,1.65vw,24px);min-height:102px}
 .lane .tint{width:30px;height:34px;margin:0}
 .lane .tint svg{width:29px;height:29px}
-.lane .sky{color:#426eb3}
-.lane .lav{color:#6b64aa}
-.lane .sea{color:#25806f}
-[data-theme=dark] .lane .sky{color:#9dbef7}
-[data-theme=dark] .lane .lav{color:#b2aaf1}
-[data-theme=dark] .lane .sea{color:#7dcab7}
+.lane .sky{color:#3978dd}
+.lane .lav{color:#7860c8}
+.lane .sea{color:#188475}
+[data-theme=dark] .lane .sky{color:#88b9ff}
+[data-theme=dark] .lane .lav{color:#b3a0fe}
+[data-theme=dark] .lane .sea{color:#6dd4bc}
 .lane-info{flex:1;min-width:0}
 .lane p,.startitem p,.empty p,.hint,.pick small,.pick svg,.keypick small{color:var(--dim)}
 .lane p{font-size:12px;line-height:1.55;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}

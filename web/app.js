@@ -7,8 +7,10 @@ import {focusHeader,focusJobs,focusStats,renderFocus,resetFocus} from './focus.j
 import {absoluteDirectory,activateDirectory,projectList,envLabel} from './projects.js'
 import {themeControl,themePicker,loadAppearance} from './appearance.js'
 import {connectionSheet} from './login.js'
-import {$,$$,ic,btn,act,actions,copy,esc,toast,fail,busy,top,close,modal,decide,input,area,empty,pageTitle,api,save,store,up,scoped,need,state as s,join,base,bytes} from './ui.js'
-import {probe} from './flow.js'
+import {$,$$,ic,btn,act,actions,copy,esc,toast,fail,busy,top,close,modal,decide,input,area,empty,pageTitle,api,save,store,up,scoped,need,state as s,join,base} from './ui.js'
+import {probe,gpuProcesses} from './flow.js'
+import {active} from './transfer-stats.js'
+import {watchBackground,stopBackground,updateBackgroundBadge} from './queue.js'
 import {pollMs} from './metrics.js'
 import {paintSail} from './sail.js'
 import {renderFiles,dirty,resetEditor} from './files.js'
@@ -46,7 +48,7 @@ function frame(){
  <div class="railfoot">${nav('help','CircleHelp','使用指南')}${nav('options','Settings2','工作台设置')}</div>`
  document.body.classList.toggle('in-focus',s.page==='focus')
  $('#bar').innerHTML=s.page==='focus'?focusHeader(label):btn('fold','PanelLeft','','ghost sm','切换侧栏  Ctrl + B')+`<div class="row trail">${active?'<button class="prj-switch" data-act="projects" title="'+esc(s.root)+'">'+ic('FolderOpen',16)+'<span class="clip">'+esc(label)+'</span>'+ic('ChevronsUpDown',13)+'</button>':btn('nav','','个人空间','ghost sm','工作台','home')}${ic('ChevronRight',13)}</div><span class="clip">${pages[s.page][1]}</span><div class="spacer"></div><span id="statusHint" class="dot ${active?'green':''}"></span><div class="row bar-actions">${btn('transfers','ArrowDownUp','','ghost sm','传输队列')}${btn('terminal','SquareTerminal','','ghost sm','终端  Ctrl + \x60')}${themeControl()}${btn('search','Search','','ghost sm','命令菜单  Ctrl + K')}</div>`
- setLink();renderBadge()
+ setLink();renderBadge();updateBackgroundBadge()
 }
 actions.projectChange=()=>{frame();if(s.page==='home')home()}
 function renderBadge(){
@@ -76,9 +78,25 @@ function home(){
  </div>`
  paintSail($('.hero canvas'))
 }
-actions.rmRefresh=b=>busy(b,readStats)
+actions.rmRefresh=b=>busy(b,()=>readStats(true))
+// Process paths live only while the monitor is open. Keep them out of the
+// 60-sample history, model handoff, persisted profiles and other workspaces.
+function readGpuSnapshot(manual=false){
+ if(!on()||s.page!=='monitor'||!s.stats?.gpus?.length||s.readingFailed){
+  s.gpuSnapshot=null
+  return
+ }
+ if(s.gpuSnapshot?.loading||(!manual&&(s.paused||document.hidden)))return
+ const request=s.gpuSnapshot={loading:true,cards:s.gpuSnapshot?.cards}
+ const epoch=s.epoch
+ gpuProcesses(scoped(),s.root).catch(()=>[]).then(cards=>{
+  if(s.gpuSnapshot!==request||epoch!==s.epoch||!on()||s.page!=='monitor')return
+  s.gpuSnapshot={cards}
+  renderMonitor()
+ })
+}
 let syncing=0
-async function readStats(){
+async function readStats(manual=false){
  const n=s.epoch
  if(!on()||syncing===n)return
  syncing=n
@@ -86,7 +104,7 @@ async function readStats(){
   const st=await probe(scoped(),s.root)
   if(n!==s.epoch)return
   s.readingFailed=false;s.stats=st;s.sample.push({...st,ts:Date.now()});if(s.sample.length>60)s.sample.shift()
-  if(s.page==='monitor')renderMonitor()
+  if(s.page==='monitor'){readGpuSnapshot(manual);renderMonitor()}
   if($('#kpis'))$('#kpis').innerHTML=kpis()
   if($('#homeEnv'))$('#homeEnv').textContent=envLabel()
   s.lastError='';setLink()
@@ -94,7 +112,7 @@ async function readStats(){
   if(n===s.epoch){
    if(!s.stats&&!s.lastError)fail(e)
    s.readingFailed=true;s.lastError=e.message;setLink()
-   if(s.page==='monitor')renderMonitor()
+   if(s.page==='monitor'){s.gpuSnapshot=null;renderMonitor()}
   }
  }finally{if(n===syncing)syncing=0}
 }
@@ -104,7 +122,22 @@ actions.jobStarted=async job=>{
  await remember(s.page==='focus'?'focus':'jobs',job.id)
 }
 actions.updateJobs=()=>{renderBadge();if(s.page==='focus')focusJobs();if($('#kpis'))$('#kpis').innerHTML=kpis();if(on()&&s.page==='home'&&$('#homeJobs'))$('#homeJobs').innerHTML=jobRows(s.jobs.slice(0,4))}
-actions.fold=()=>s.page==='focus'?act('nav','home'):document.body.classList.toggle('fold')
+// Collapse an open sidebar when resizing a monitor down to the overlay layout.
+// Restore the wide layout only if the user has not toggled it in the meantime.
+let monitorFold=false
+matchMedia('(max-width:830px)').addEventListener('change',e=>{
+ if(e.matches&&['monitor','files'].includes(s.page)&&!document.body.classList.contains('fold')){
+  monitorFold=true
+  document.body.classList.add('fold')
+ }else if(!e.matches&&monitorFold){
+  monitorFold=false
+  document.body.classList.remove('fold')
+ }
+})
+actions.fold=()=>{
+ monitorFold=false
+ return s.page==='focus'?act('nav','home'):document.body.classList.toggle('fold')
+}
 const unsaved=async()=>!dirty()||await decide('放弃未保存的更改？','文件中还有未保存的改动。','放弃更改',true)
 async function go(_,page='home'){
  if(!names.includes(page))return
@@ -114,20 +147,28 @@ async function go(_,page='home'){
  const switching=(s.page==='focus')!==(page==='focus')
  if(switching&&!$('#tty').hidden)actions.terminal()
  if(on())void remember(page==='focus'||page==='jobs'?page:'home')
+ if(page!=='monitor')s.gpuSnapshot=null
  s.page=page;frame()
+ if(page==='monitor')readGpuSnapshot()
  const v=$('#view');v.scrollTop=0;v.classList.remove('animate');void v.offsetWidth;v.classList.add('animate')
  await ({home,focus:renderFocus,files:renderFiles,jobs:renderJobs,kit:renderKit,monitor:renderMonitor,git:renderGit,env:renderEnv}[page])()
 }
 actions.nav=go
 function reset(){
- resetFocus();shutdownTerm();resetEditor();s.epoch++;s.ask='';s.localRules=''
+ stopBackground()
+ s.backgroundCopy=false
+ resetFocus();shutdownTerm();resetEditor();s.epoch++;s.ask='';s.localRules='';s.gpuSnapshot=null
  Object.assign(s,{jobs:[],contexts:[],jobId:'',sample:[],stats:null,readingFailed:false,lastError:'',online:false,log:'',p:null,cwd:'',root:'',project:'',transfers:[]})
 }
-function inFlight(){return s.transfers.some(x=>x.status==='running')}
+function inFlight(){return s.transfers.some(t=>active(t)&&!t.background)}
+function restoreTransfers(enabled){
+ s.backgroundCopy=enabled===true
+ if(s.backgroundCopy)void watchBackground()
+}
 async function disconnect(){
  if(inFlight())throw Error('请先等待或取消传输')
  if(!await unsaved())return
- if(!await decide('断开当前连接？','交互终端会关闭。已提交的后台任务将继续由服务器管理。','断开连接'))return
+ if(!await decide('断开当前连接？','交互终端会关闭。已确认的服务器后台传输与运行任务将继续，重连同一账号可查看进度。','断开连接'))return
  reset();await api('disconnect').catch(fail);s.session='';store('connection',null);s.pkg=null;await go(null,'home')
 }
 actions.disconnect=disconnect
@@ -218,6 +259,7 @@ actions.connect=async(_,id)=>{
   const profile=activateDirectory({id:profileId,name,user,host,port,pin,auth,cmd:''},rootPath,p)
   s.profiles=[profile,...s.profiles.filter(x=>x.id!==profile.id)]
   Object.assign(s,{online:true,p:profile,root:rootPath,cwd:rootPath,project:base(rootPath),sftp:details.sftp})
+  restoreTransfers(details.backgroundCopy)
   store('connection',JSON.stringify({id:profile.id,session:s.session,host,user,port,pin}))
   const landing=resume(),resumeDeploy=s.continueDeploy,remember=credentials.rememberPassword===true
   let message=details.sftp?'已连接 '+name:'仅 SSH 可用，服务器未启用 SFTP'
@@ -260,7 +302,7 @@ actions.setRoot=async(_,path,{create=false,from=null,form=null}={})=>{
  if((!confirmed||warn)&&!await decide(create?'新建并切换项目？':'切换项目目录？',path+'\n原项目环境与规范会保留。当前终端、待部署代码包和已选上下文将关闭，后台任务继续运行。','继续'))return
  if(epoch!==s.epoch||inFlight())throw Error('工作区状态已变化，请重试')
  if(create)await rpc('mkdir',{path})
- const profile=activateDirectory(s.p,path,s.p),sftp=s.sftp
+ const profile=activateDirectory(s.p,path,s.p),sftp=s.sftp,backgroundCopy=s.backgroundCopy
  const profiles=s.profiles.map(x=>x.id===profile.id?profile:x)
  await save(profiles)
  if(epoch!==s.epoch)return
@@ -268,12 +310,13 @@ actions.setRoot=async(_,path,{create=false,from=null,form=null}={})=>{
  if(from)close(from)
  reset()
  Object.assign(s,{online:true,p:profile,profiles,root:path,cwd:path,project:base(path),sftp,pkg:null})
+ restoreTransfers(backgroundCopy)
  resume();await go(null,s.page==='focus'?'focus':'files');readStats();if(s.page!=='focus')refreshJobs().catch(fail)
  toast(create?'已创建并打开项目':'已切换到 '+base(path))
 }
 actions.releases=async()=>{if(!need())return;const path=join(s.root,'.vela/releases'),st=await api('stat',{path});if(!st?.dir){toast('此项目还没有部署版本');return}await act('browse',path)}
 actions.options=()=>{
- const d=modal('工作台设置',`<div class="stack"><div class="spread"><div class="row"><img width="38" src="/vela.png" alt=""><div><h3>Vela</h3><div class="hint">Windows x64 · 0.4.9</div></div></div>${btn('help','CircleHelp','使用指南','sm')}</div><label>外观${themePicker()}</label>${on()?area('projectRules','给模型的项目规范',s.p.rules,4,'例如：保留既有划分，代码支持 CPU 与 CUDA。')+'<div class="hint">仅保存在此设备，请勿写入密钥。</div>':''}
+ const d=modal('工作台设置',`<div class="stack"><div class="spread"><div class="row"><img width="38" src="/vela.png" alt=""><div><h3>Vela</h3><div class="hint">Windows x64 · 0.5.10</div></div></div>${btn('help','CircleHelp','使用指南','sm')}</div><label>外观${themePicker()}</label>${on()?area('projectRules','给模型的项目规范',s.p.rules,4,'例如：保留既有划分，代码支持 CPU 与 CUDA。')+'<div class="hint">仅保存在此设备，请勿写入密钥。</div>':''}
  <label class="toggle-row"><span>自动刷新资源与运行日志</span><input id="poll" type="checkbox" role="switch" ${s.paused?'':'checked'}></label>
  <div class="note">本机服务仅监听 127.0.0.1。服务器资料与项目规范存放在当前用户的 %APPDATA%\\Vela 目录。可在连接窗口记住或清除本机密码。退出后连接关闭。</div></div>`,btn('quit','Power','退出 Vela','ghost')+'<div class="spacer"></div>'+btn('saveOpts','Check','完成','dark'))
  $('[data-act=saveOpts]',d).onclick=async()=>{s.paused=!$('#poll',d).checked;if(on()){s.p.rules=$('#projectRules',d).value.slice(0,6000);await save().catch(fail)}close(d);if(s.page==='monitor')renderMonitor();toast('设置已应用')}
@@ -285,16 +328,10 @@ actions.help=()=>modal('快速上手',`<div class="stack"><div class="note">Vela
  ['03','一键交给大模型','点击「复制项目说明」，自动带上当前绝对路径、环境、接口和 ZIP 规范。分享前可在自定义中隐藏路径。源码仅附上主动加入上下文的文件，分享前请复核隐私。'],
  ['04','导入与运行','拖入完整 ZIP，查看变更和入口命令。部署会创建 .vela/releases 下的新版本，不覆盖原目录。代码以当前用户权限执行，不具备沙箱隔离。'],
  ['05','专注模式','在侧栏进入专注模式。粘贴 Bash 命令并检查，按 Ctrl + Enter 提交后台任务。重新连接同一项目时恢复上次选中的记录，命令不会自动重放。'],
- ['06','调试与反馈','按 Ctrl + ` 打开终端。长任务请用后台命令，交互会话可能随断连结束。重新连接同一目录可查看记录、日志和退出码，复制反馈后交给模型。']
+ ['06','调试与反馈','按 Ctrl + ` 打开终端。长任务请用后台命令，交互会话可能随断连结束。重新连接同一目录可查看记录、日志和退出码，复制反馈后交给模型。'],
+ ['07','查看 GPU 进程','在「资源监控」展开设备或切到「进程」，查看 NVIDIA 计算进程。点击 PID 复制编号，点击可访问的目录打开文件。驱动、账号权限和容器隔离会影响可见范围。'],
+ ['08','后台复制与移动','复制或剪切后照常粘贴。打开右上角的传输队列，等任务标为「服务器后台」即可断开连接。重连同一账号可查看进度、暂停或取消。选择「校验后移动」会在断开后继续移除已复核的原件。上传、下载和前台中转需要保持连接。']
  ].map(([n,t,x])=>'<div class="row" style="align-items:flex-start"><span class="tint">'+n+'</span><div><h3>'+t+'</h3><p class="sub">'+x+'</p></div></div>').join('')}<div class="hint">Ctrl + K 命令菜单（输入 > 检查命令，/ 打开目录）　 Ctrl + B 侧栏　 Ctrl + S 保存代码</div></div>`,'<a class="btn" href="/Vela-Quickstart.zip" download>下载示例包</a>'+btn('dismiss','','知道了','dark'))
-actions.transfers=()=>{
- const d=modal('传输队列','<div class="stack" id="queue"></div>')
- function update(){
-  $('#queue',d).innerHTML=s.transfers.length?s.transfers.map((x,i)=>`<div class="stack" style="gap:6px"><div class="row"><b class="clip grow">${esc(x.label)}</b><span class="hint">${({success:'已完成',failed:'未完成',running:'传输中'})[x.status]||esc(x.status)} · ${bytes(x.done||0)} / ${bytes(x.total||0)}</span>${x.status==='running'?btn('cancelTransfer','X','','sm ghost','取消',i):''}</div><progress style="width:100%;height:5px" value="${x.done||0}" max="${x.total||1}"></progress></div>`).join(''):empty('ArrowDownUp','暂无传输','在文件与代码中上传或下载文件。')
- }
- update();const t=setInterval(update,690);d.onClose=()=>clearInterval(t)
-}
-actions.cancelTransfer=(_,i)=>s.transfers[i]?.controller?.abort()
 actions.search=()=>{
  const menu=[['appearance','Moon','切换浅色与深色'],['projects','Folders','项目目录'],['projectTerminal','SquareTerminal','项目终端'],...projectList().map(p=>['prjSwitch','FolderOpen',p.name?p.name+' · '+p.path:p.path,p.path]),['connect','Plus','连接服务器'],['run','Play','运行命令'],['importZip','PackageOpen','导入 ZIP 代码包'],['context','ClipboardList','复制项目说明'],['terminal','Terminal','切换终端'],...names.map(k=>['nav',...pages[k],k]),['transfers','ArrowDownUp','传输队列'],['options','Settings','工作台设置'],['help','BookOpen','快速上手'],...s.profiles.map(p=>['connect','Server',p.name,p.id]),...s.jobs.slice(0,25).map(j=>['viewJob','Play',j.label,j.id])]
  const d=modal('快速操作','<input type="search" id="cmdq" placeholder="搜索操作、服务器、任务，或输入 > 命令" autocomplete="off"><div class="picker cmd-list"></div>')
@@ -327,6 +364,7 @@ async function boot(){
    try{
     const details=await api('session')
     Object.assign(s,{online:true,p,root:p.root,cwd:p.root,project:base(p.root),sftp:details.sftp,epoch:1})
+    restoreTransfers(details.backgroundCopy)
    }catch{s.session='';store('connection',null)}
   }
  }
@@ -338,7 +376,10 @@ async function boot(){
  let statsTimer=setInterval(pollStats,pollMs)
  document.addEventListener('visibilitychange',()=>{
    if(document.hidden||!on()||s.paused)return
-   if(Date.now()-(s.sample.at(-1)?.ts||0)<pollMs)return
+   if(Date.now()-(s.sample.at(-1)?.ts||0)<pollMs){
+     if(s.page==='monitor'&&!s.gpuSnapshot)readGpuSnapshot()
+     return
+   }
    clearInterval(statsTimer)
    pollStats()
    statsTimer=setInterval(pollStats,pollMs)

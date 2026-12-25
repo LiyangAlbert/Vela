@@ -1,6 +1,7 @@
 import {$,$$,act,ic,btn,actions,esc,toast,fail,top,busy,close,modal,decide,input,area,pageTitle,scoped,copy,save,join,state as s,bytes} from './ui.js'
 import {safe,unpack,diffLines,contextText,feedbackText,projectOutline,sourceAllowed} from './capsule.js'
 import {deploy,readText} from './transfer.js'
+import {enqueue,start,end} from './queue.js'
 import {launch,metricFeedback} from './runs.js'
 import {getLog,probe,environments} from './flow.js'
 import {probeRuntime,runtimeContract,runtimeSummary} from './runtime.js'
@@ -8,9 +9,9 @@ import './kit.css'
 import {zipSync,strToU8} from 'fflate'
 export function lanes(){
  return '<div class="lanes">'+[
-  ['context','ClipboardList','sky','复制项目说明','复制目录、环境与交付规范'],
-  [s.pkg?'preview':'importZip','PackageOpen','lav',s.pkg?'查看待部署代码':'导入代码包',s.pkg?s.pkg.label:'拖入 ZIP，检查后部署到服务器'],
-  ['feedback','ChartNoAxesColumn','sea','反馈运行结果','复制指标、命令与错误日志']
+  ['context','CopyBrief','sky','复制项目说明','复制目录、环境与交付规范'],
+  [s.pkg?'preview':'importZip','ImportBundle','lav',s.pkg?'查看待部署代码':'导入代码包',s.pkg?s.pkg.label:'拖入 ZIP，检查后部署到服务器'],
+  ['feedback','ResultFeedback','sea','反馈运行结果','复制指标、命令与错误日志']
  ].map(([action,icon,color,name,desc])=>`<button class="lane" data-act="${action}"><span class="tint ${color}">${ic(icon,29)}</span><div class="lane-info"><h3>${esc(name)}</h3><p>${esc(desc)}</p></div></button>`).join('')+'</div>'
 }
 export function renderKit(){
@@ -354,18 +355,22 @@ actions.preview=async()=>{
   if(run&&!await decide('确认部署并执行？',s.p.name+' · '+s.root+'\n'+runtimeLabel(choice)+'\n\n'+cmd+'\n\n代码将以 '+s.p.user+' 账号权限运行。请确认已检查压缩包及其来源。','部署并运行'))return
   if(epoch!==s.epoch||!envMatches(choice,selectedEnv()))throw Error('项目或环境已变更，请重新核对部署目标')
   const other=buttons.find(x=>x!==button);other.disabled=true
-  const rec={label:pkg.label,status:'running',done:0,total,controller:new AbortController()}
-  s.transfers.unshift(rec)
+  const rec=enqueue('deploy',pkg.label,join(s.root,'.vela/releases'),total,files.length)
+  const opts=start(rec)
   const progress=$('#deployProgress',d);progress.hidden=false
-  progress.innerHTML='<div class="hint">准备版本目录…</div><div class="row"><progress max="1" value="0" style="width:100%"></progress>'+btn('cancelPackage','','取消部署','sm ghost')+'</div>'
-  $('[data-act=cancelPackage]',progress).onclick=()=>rec.controller.abort()
+  progress.innerHTML='<div class="hint">准备版本目录…</div><div class="row"><progress max="1" value="0" style="width:100%"></progress>'+btn('transfers','ArrowDownUp','传输详情','sm ghost')+btn('cancelPackage','','取消部署','sm ghost')+'</div>'
+  const stop=$('[data-act=cancelPackage]',progress)
+  stop.onclick=()=>act('cancelTransfer',rec.id)
   let target
   try{
-   target=await deploy(scoped(),s.root,files,{signal:rec.controller.signal,onProgress:(n,m,path)=>{
-    rec.done=n;$('progress',progress).value=n/(m||1);$('.hint',progress).textContent=path+' · '+bytes(n)+' / '+bytes(m)
+   target=await deploy(scoped(),s.root,files,{...opts,onPhase:(phase,info)=>{
+    opts.onPhase(phase,info)
+    if(phase==='finalize'){stop.disabled=true;$('.hint',progress).textContent='正在发布版本…'}
+   },onProgress:(n,m,path)=>{
+    opts.onProgress(n,m,path);$('progress',progress).value=n/(m||1);$('.hint',progress).textContent=path+' · '+bytes(n)+' / '+bytes(m)
    }})
-   rec.status='success';rec.done=total;pkg.cmd=cmd;s.pkg=null
-  }catch(e){rec.status='failed';progress.hidden=true;if(e.name==='AbortError'){toast('已取消部署');return}throw e}finally{other.disabled=false}
+   end(rec);pkg.cmd=cmd;s.pkg=null
+  }catch(e){end(rec,e);progress.hidden=true;if(e.name==='AbortError'){toast('已取消部署');return}throw e}finally{other.disabled=false}
   close(d);s.cwd=target;act('redrawHome');if(s.page==='kit')renderKit()
   if(run){
    try{await launch(cmd,pkg.label,{cwd:target,env:choice});if(s.page!=='focus')await act('nav','jobs')}catch(e){await act('browse',target);throw Error('已部署，请先检查运行记录，避免重复启动。'+e.message)}

@@ -12,7 +12,7 @@ CRCCheck force
 !include "x64.nsh"
 !include "WinVer.nsh"
 
-!define PRODUCT_VERSION "0.4.9"
+!define PRODUCT_VERSION "0.5.10"
 !define APPKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Vela.ResearchWorkspace"
 !define SCHEME "Software\Classes\vela"
 !define OPENCOMMAND '"$INSTDIR\Vela.exe" --open'

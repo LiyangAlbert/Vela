@@ -44,7 +44,7 @@
 .rm-heading {margin:clamp(14px,2.5dvh,28px) 2px clamp(9px,1.25dvh,15px);min-height:22px}
 .rm-heading h2 {font-size:17px;font-weight:660;letter-spacing:-.35px}
 .rm-heading>div {gap:11px}
-.rm-heading .rm-aggregate {flex:none;gap:18px;white-space:nowrap;font-size:12px;color:var(--dim)}
+.rm-heading .rm-aggregate {display:flex;flex:none;gap:18px;white-space:nowrap;font-size:12px;color:var(--dim)}
 .rm-aggregate b {color:var(--ink);margin-left:3px;font-size:13px;font-weight:590}
 .rm-tablebox {overflow:hidden;--gap:clamp(8px,1.12cqi,17px)}
 .rm-table {width:100%;table-layout:fixed;border-spacing:0;text-align:left;white-space:nowrap;font-size:13px;color:var(--ink)}
@@ -58,12 +58,13 @@
 .rm-table button:focus-visible,.rm-detail-charts:focus-visible {outline:2px solid var(--accent);outline-offset:1px;border-radius:6px}
 .rm-table tr>:first-child {padding-left:clamp(12px,1.8cqi,24px)}
 .rm-table tr>:last-child {padding-right:clamp(12px,1.8cqi,24px);text-align:right}
-.rm-table .rm-index {width:13%}
-.rm-table .rm-util {width:23%}
-.rm-table .rm-peak {width:9%}
-.rm-table .rm-vram {width:31%}
+.rm-table .rm-index {width:12%}
+.rm-table .rm-util {width:20%}
+.rm-table .rm-peak {width:8%}
+.rm-table .rm-vram {width:28%}
 .rm-table .rm-free {width:13%}
-.rm-table .rm-temp {width:11%}
+.rm-table .rm-count {width:9%}
+.rm-table .rm-temp {width:10%}
 .rm-table .rm-temp button {flex-direction:row-reverse}
 .rm-row {height:var(--rm-row);cursor:pointer;transition:background .14s ease}
 .rm-row+.rm-row>* {border-top:1px solid var(--hair)}
@@ -142,24 +143,29 @@
 
 @container rm (max-width:930px) {
   .rm-tablebox {--gap:8px}
-  .rm-table .rm-index {width:14%}
-  .rm-table .rm-util {width:22%}
+  .rm-table .rm-peak {display:none}
+  .rm-detail-meta,.rm-extra-peak {display:flex}
+  .rm-table .rm-index {width:13%}
+  .rm-table .rm-util {width:21%}
+  .rm-table .rm-vram {width:30%}
+  .rm-table .rm-free {width:15%}
+  .rm-table .rm-count {width:10%}
+  .rm-table .rm-temp {width:11%}
   .rm-vram-body {grid-template-columns:3.55em minmax(16px,1fr) auto;gap:5px}
   .rm-stat {column-gap:7px}
   .rm-top {margin-left:4px}
   .rm-heading .rm-aggregate {gap:12px}
 }
 @container rm (max-width:800px) {
-  .rm-table .rm-peak {display:none}
   .rm-table .rm-index {width:16%}
-  .rm-table .rm-util {width:24%}
-  .rm-table .rm-vram {width:32%}
-  .rm-table .rm-free {width:15%}
+  .rm-table .rm-util {width:19%}
+  .rm-table .rm-vram {width:24%}
+  .rm-table .rm-free {width:16%}
+  .rm-table .rm-count {width:12%}
   .rm-table .rm-temp {width:13%}
   .rm-util-body {padding-right:0}
   .rm-vram-body {grid-template-columns:3.55em minmax(16px,1fr);gap:1px 6px;line-height:1.18}
   .rm-units {grid-column:1/-1;text-align:left;font-size:11px}
-  .rm-detail-meta,.rm-extra-peak {display:flex}
   .rm-heading .rm-aggregate span:not(:last-child) {display:none}
   .rm-title>div:first-child {gap:9px}
   .rm-stat {padding-inline:12px}
@@ -180,7 +186,7 @@
   .rm-heading h2 {font-size:16px}
   .rm-model,.rm-aggregate b {font-size:12px}
   .rm-tablebox {--gap:6px}
-  .rm-table .rm-free {display:none}
+  .rm-table .rm-free,.rm-table .rm-count {display:none}
   .rm-table .rm-index {width:21%}
   .rm-table .rm-util {width:25%}
   .rm-table .rm-vram {width:35%}

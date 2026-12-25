@@ -1,0 +1,98 @@
+/* Tree and file workspace are siblings, so all existing listing, paired and
+   editor breakpoints use the width left over after resizing the tree. */
+.fm-browser{display:flex;min-width:0;min-height:0;flex:1}
+.fm-content{display:flex;flex-direction:column;min-width:0;min-height:0;flex:1;container:fm / inline-size}
+.fm-tree{
+  --wash:color-mix(in srgb,var(--accent) 10%,transparent);
+  --guide:color-mix(in srgb,var(--dim) 21%,transparent);
+  flex:none;width:var(--tree-size,278px);min-height:0;min-width:0;
+  margin:0 0 16px 18px;display:flex;flex-direction:column;container:tree / inline-size;
+  border-radius:17px;background:var(--surface);box-shadow:var(--shadow);
+  color:var(--ink);overflow:hidden;font-variant-numeric:tabular-nums;
+}
+.fm-tree+.ft-grip:not([hidden])+.fm-content>.vf-work{padding-left:0}
+.ft-grip{flex:none;margin:0 0 16px;width:14px;display:grid;align-items:center;justify-content:center;cursor:col-resize;touch-action:none;user-select:none;outline:none}
+.ft-grip:after{content:'';width:3px;height:44px;border-radius:3px;background:var(--dim);opacity:.15;transition:opacity .16s}
+.ft-grip:is(:hover,:focus-visible,.resizing):after{opacity:.55}
+.fm-info-path .vf-name{line-height:1.65}
+.vf-path nav button .vf-name{vertical-align:middle}
+.ft-head,.ft-head strong,.ft-toolbar,.ft-depth,.ft-row,.ft-lines,.ft-twist,.fm-tree footer{display:flex;align-items:center}
+.ft-head,.ft-toolbar{flex:none;gap:2px;margin-inline:16px}
+.ft-head{height:34px;margin-block:16px 10px}
+.ft-head strong{gap:8px;font-weight:600;font-size:14px;margin-right:auto;letter-spacing:-.12px}
+.ft-head strong svg{color:#4688df}
+[data-theme=dark] .ft-head strong svg{color:#82b8ff}
+.ft-toolbar{height:30px;margin-bottom:10px}
+.ft-depth{margin-right:auto;gap:1px;background:var(--soft);border-radius:9px;padding:3px;flex:0 1 156px;min-width:0}
+.ft-tool,.ft-depth button{height:30px;border-radius:8px;color:var(--dim);flex:none}
+.ft-depth button{flex:1;min-width:0;font-size:12px;font-weight:500;height:24px;border-radius:7px;white-space:nowrap}
+.ft-depth button:hover,.ft-depth button[aria-pressed=true]{color:var(--ink)}
+.ft-depth button[aria-pressed=true]{background:var(--surface);box-shadow:var(--key);font-weight:570}
+.ft-tool{width:30px}
+.ft-tool svg{width:16px;height:16px;stroke-width:1.8}
+.ft-tool:hover,.ft-twist:is(button):hover{background:var(--soft);color:var(--ink)}
+.ft-tool[aria-pressed=true]{color:var(--accent);background:var(--wash)}
+.ft-stage{flex:1;min-height:0;position:relative}
+.ft-scroll,#vela-files .fm-tree textarea.ft-text{
+  position:absolute;inset:0;display:block;width:100%;height:100%;border:0;box-shadow:none;outline:none;background:none;
+  overflow:auto;resize:none;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--dim) 32%,transparent) transparent
+}
+#vela-files .fm-tree textarea.ft-text{padding:6px 16px;white-space:pre;line-height:1.85;font-size:12px;font-family:var(--mono);color:var(--label)}
+.ft-scroll{overflow-anchor:none;padding:0 8px 8px}
+.ft-rows{width:100%}
+.ft-row{height:var(--ft-step);font-size:13px;position:relative;color:var(--label);border-radius:8px;padding:0 4px;--indent:16px;--tick:20px}
+.ft-row.ft-dir{font-weight:510;color:var(--ink)}
+.ft-row:is(:hover,:focus-within,:has(.ft-more[aria-expanded=true])){background:var(--soft)}
+.ft-row[aria-current]{background:var(--wash);color:var(--accent);font-weight:570}
+.ft-scroll:focus-visible .ft-current{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 54%,transparent)}
+.ft-main{height:100%;min-width:0;flex:1;gap:8px;justify-content:flex-start;text-align:left;color:inherit}
+.ft-main:not(:disabled):active{transform:none}
+.ft-main .vf-name{line-height:1.55}
+.ft-twist{width:var(--tick);height:24px;border-radius:6px;justify-content:center;color:var(--dim);flex:none;margin-right:3px}
+.ft-twist svg{stroke-width:2;width:13px;height:13px}
+.ft-lines{height:100%;flex:none;max-width:max(32px,100cqi - 178px);overflow:hidden;justify-content:flex-end;margin-left:calc(var(--tick)/2);margin-right:calc(var(--tick)/-2)}
+.ft-lines i{height:100%;position:relative;width:var(--indent);flex:none}
+.ft-lines i:not(.off)::before,.ft-elbow:after{position:absolute;content:"";left:0;top:0;width:1px;background:var(--guide);height:100%}
+.ft-lines i.last::before{height:50%}
+.ft-elbow:after{top:50%;width:calc(100% - var(--tick)/2);height:1px}
+.ft-row:not(.ft-dir) .ft-elbow:after{width:100%}
+.ft-warning,.ft-notice{color:var(--amber)}
+.ft-row .ft-more{width:24px;height:24px;margin-left:3px;opacity:0;border-radius:7px;pointer-events:none}
+.ft-row:is(:hover,:focus-within) .ft-more,.ft-row .ft-more[aria-expanded=true],.ft-scroll:focus-visible .ft-current .ft-more{opacity:1;pointer-events:auto}
+.ft-row .ft-more:is(:hover,[aria-expanded=true]){background:var(--soft-strong);color:var(--ink)}
+.ft-menu.fm-pop{min-width:min(204px,100vw - 16px);max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px)}
+.ft-menu .btn:focus-visible{outline:none;background:var(--soft-strong);color:var(--ink)}
+.ft-notice{flex:none;margin:6px 16px 0;font-size:11.5px;line-height:1.55;max-height:3.1em;overflow:auto;overflow-wrap:anywhere}
+.fm-tree footer{margin-inline:16px;height:52px;gap:6px;flex:none;border-top:1px solid var(--hair)}
+.ft-count{font-size:12px;line-height:1.5;color:var(--dim);margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ft-copy,.ft-stop{flex:none}
+.fm-tree footer .btn.sm{height:30px;border-radius:8px;gap:6px}
+@container tree (max-width:255px){
+  .ft-head,.ft-toolbar,.fm-tree footer{margin-inline:12px}
+  .ft-depth button{font-size:11.5px}
+  .ft-row{--indent:14px}
+  .ft-count span{display:none}
+}
+@container fm (max-width:830px){.fm-tree{margin-left:10px}}
+@container fm (max-width:670px){
+  .fm-browser{flex-direction:column}
+  .fm-tree{width:auto;margin:0 10px 9px;flex:0 0 min(42%,315px);border-radius:14px}
+  .ft-grip{display:none}
+  .fm-tree+.ft-grip:not([hidden])+.fm-content>.vf-work{padding-left:10px}
+  .ft-head,.ft-toolbar,.fm-tree footer{margin-inline:12px}
+  .ft-head{height:28px;margin-block:6px 4px}
+  .ft-toolbar{margin-bottom:6px;height:28px}
+  .fm-tree footer{height:40px}
+  .ft-depth button{height:22px}
+}
+@media(pointer:coarse){.ft-row .ft-more{opacity:1;pointer-events:auto}}
+@media(max-height:510px){
+  @container fm (max-width:670px){
+    .ft-head{height:26px;margin-block:4px 2px}
+    .ft-toolbar{height:26px;margin-bottom:2px}
+    .ft-head .ft-tool,.ft-toolbar .ft-tool{height:26px}
+    .ft-depth button{height:20px}
+    .fm-tree footer{height:32px}
+    .fm-tree footer .btn.sm{height:26px}
+  }
+}

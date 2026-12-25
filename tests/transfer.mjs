@@ -90,6 +90,30 @@ test('preflight rejects oversized files and links without fetching image bytes',
   assert.deepEqual(calls.map(([op])=>op),['stat','stat']);
 });
 
+test('editor consumes fresh inline data once and falls back on legacy bridges',async()=>{
+  const fromBytes=bytes=>{
+    const meta={size:bytes.length,mtime:42,exists:true};
+    return {meta,block:{...meta,data:bytes.toString('base64')}};
+  };
+  const noRead=async()=>assert.fail('extra bridge read');
+  const path='/experiment.py';
+  const text='实验'.repeat(200000);
+  const open=fromBytes(Buffer.from(text));
+  assert.equal(await readText(noRead,path,2*block,open),text);
+  assert.equal(await readText(noRead,path,2*block,fromBytes(Buffer.alloc(0))),'');
+  await assert.rejects(readText(noRead,path,2*block,fromBytes(Buffer.of(0))),/二进制/);
+  await assert.rejects(readText(noRead,path,2*block,fromBytes(Buffer.of(255))),/UTF-8/);
+  const png=await fs.readFile(new URL('../assets/vela.png',import.meta.url));
+  const {blob}=await readImage(noRead,'/icon.png',null,fromBytes(png));
+  assert.deepEqual(Buffer.from(await blob.arrayBuffer()),png);
+  const legacy=fromBytes(Buffer.from('old'));
+  const api=async op=>{assert.equal(op,'read');return legacy.block};
+  assert.equal(await readText(api,path,99,{meta:legacy.meta}),'old');
+  await assert.rejects(readText(api,path,99,{meta:{...legacy.meta,mtime:41}}),/变化/);
+  const changed={meta:legacy.meta,block:{...legacy.block,data:'bw=='}};
+  await assert.rejects(readText(async()=>({...legacy.block,mtime:43}),path,99,changed),/变化/);
+});
+
 test('UTF-8 split across a chunk boundary, empty files and safe edit',async t=>{
   const {api,dir} = await mock(t);
   const path='/project/校验.txt', value='a'.repeat(block-1)+'训练';
@@ -138,6 +162,44 @@ test('failed atomic save leaves original intact',async t=>{
   assert.equal(await readText(api,'/project/x'),'first');
 });
 
+test('upload phases distinguish rechecked bytes from new writes, including a complete partial',async t=>{
+  const {api,calls}=await mock(t);
+  const events=[], file=new File([Buffer.alloc(block+7,65)],'data.mat'), path='/project/data.mat';
+  const opts={
+    onPhase:(phase,extra)=>events.push([phase,extra]),
+    onProgress:(done,total,target,phase)=>events.push([phase || 'sent',done,total,target])
+  };
+  const traced=(op,v)=>{
+    if (op==='move') events.push(['move',v.to]);
+    return api(op,v);
+  };
+  const first=new AbortController();
+  await assert.rejects(upload(api,path,file,{signal:first.signal,onProgress:()=>first.abort()}),{name:'AbortError'});
+  const partial=calls.find(([op])=>op==='write')[1];
+  const last=new AbortController();
+  await assert.rejects(upload(traced,path,file,{
+    ...opts,signal:last.signal,
+    onProgress:(...args)=>{opts.onProgress(...args);if(args[0]===file.size)last.abort();}
+  }),{name:'AbortError'});
+  assert.deepEqual(events,[
+    ['verify',{verifyTotal:block}], ['verify',block,file.size,partial],
+    ['transfer',{resumed:block}], ['sent',file.size,file.size,path]
+  ]);
+  events.length=0;
+  calls.length=0;
+  await upload(traced,path,file,opts);
+  assert.deepEqual(events,[
+    ['verify',{verifyTotal:file.size}], ['verify',block,file.size,partial], ['verify',file.size,file.size,partial],
+    ['transfer',{resumed:file.size}], ['finalize',{}], ['move',path]
+  ]);
+  assert.ok(!calls.some(c=>c[0]==='write'));
+  events.length=0;
+  await upload(traced,'/project/empty',new File([],'empty'),opts);
+  assert.deepEqual(events,[
+    ['transfer',{resumed:0}],['sent',0,0,'/project/empty'],['finalize',{}],['move','/project/empty']
+  ]);
+});
+
 test('download streams and aborts if remote changes',async t=>{
   const {api}=await mock(t);
   const path='/project/weights', source=Buffer.alloc(block*2+33,7);
@@ -156,6 +218,67 @@ test('download streams and aborts if remote changes',async t=>{
   assert.equal(closed,1);
   globalThis.showSaveFilePicker=async()=>{throw new DOMException('Cancel','AbortError')};
   await assert.rejects(download(api,path),{name:'AbortError'});
+});
+
+test('download phases identify the chosen name, cancellation and the browser fallback',async t=>{
+  const {api}=await mock(t);
+  const path='/project/weights', events=[];
+  await writeText(api,path,'abc');
+  const opts={
+    onPhase:(phase,extra)=>events.push([phase,extra]),
+    onProgress:(...args)=>events.push(['received',...args])
+  };
+  globalThis.showSaveFilePicker=async()=>({
+    name:'模型.bin',createWritable:async()=>({
+      write:async()=>events.push(['write']),close:async()=>events.push(['close'])
+    })
+  });
+  t.after(()=>delete globalThis.showSaveFilePicker);
+  await download(api,path,opts);
+  assert.deepEqual(events,[
+    ['picker',{}],['transfer',{localName:'模型.bin',browser:false}],['write'],
+    ['received',3,3,path],['finalize',{}],['close']
+  ]);
+  events.length=0;
+  globalThis.showSaveFilePicker=async()=>{throw new DOMException('Cancel','AbortError');};
+  await assert.rejects(download(api,path,opts),{name:'AbortError'});
+  assert.deepEqual(events,[['picker',{}]]);
+  events.length=0;
+  globalThis.showSaveFilePicker=async()=>{throw new DOMException('Unsupported','NotSupportedError');};
+  globalThis.document={
+    createElement:()=>({click(){events.push(['click',this.download]);},remove(){}}),
+    body:{append(){}}
+  };
+  t.after(()=>delete globalThis.document);
+  t.mock.method(globalThis,'setTimeout',fn=>fn());
+  await download(api,path,opts);
+  assert.deepEqual(events,[
+    ['picker',{}],['transfer',{localName:'weights',browser:true}],['received',3,3,path],
+    ['finalize',{}],['click','weights']
+  ]);
+});
+
+test('deploy reports each staged file once, then finalizes before publishing',async t=>{
+  const {api}=await mock(t);
+  const files=[payload('model/train.py'),payload('empty.txt',''),payload('train.bin','x')];
+  const events=[], done=[];
+  const target=await deploy((op,v)=>{
+    if(op==='write')assert.equal(events.at(-1)[0],'transfer');
+    if(op==='move')events.push(['move',v.to]);
+    return api(op,v);
+  },'/project',files,{
+    onPhase:(phase,extra)=>{
+      if(phase==='finalize')assert.deepEqual([...done].sort(),files.map(f=>f.path).sort());
+      events.push([phase,extra]);
+    },
+    onFileDone:file=>done.push(file)
+  });
+  assert.deepEqual(events,[['transfer',{target}],['finalize',{}],['move',target]]);
+  const failed=[];
+  await assert.rejects(deploy((op,v)=>op==='write'?Promise.reject(Error('full')):api(op,v),'/project',files,{
+    onPhase:phase=>failed.push(phase),onFileDone:file=>failed.push(file)
+  }),/full/);
+  assert.deepEqual(failed,['transfer']);
 });
 
 test('reject unsafe imports, stage safely, isolate versions, clean up on error',async t=>{
@@ -186,3 +309,45 @@ test('reject unsafe imports, stage safely, isolate versions, clean up on error',
   await assert.rejects(deploy(bad,'/project',files),/disk full/);
   assert.equal((await fs.readdir(dir+'/project/.vela/releases')).length,2);
 });
+
+test('upload verifies the target again before a confirmed replacement',async t=>{
+ const {dir,api}=await mock(t)
+ const path='/project/existing.txt'
+ await fs.writeFile(dir+path,'before')
+ const source=new File(['local'],'existing.txt')
+ await assert.rejects(upload(async(op,args)=>{
+   const out=await api(op,args)
+   if(op==='write')await fs.writeFile(dir+path,'other user changes')
+   return out
+ },path,source,{replace:true,expectedSize:6}),/未覆盖/)
+ assert.equal(await fs.readFile(dir+path,'utf8'),'other user changes')
+})
+
+test('a paused upload may be cancelled before the next block is sent',async t=>{
+ const {dir,api,calls}=await mock(t)
+ const controller=new AbortController()
+ const path='/project/checkpoint'
+ const file=new File([new Uint8Array(block*2)],'checkpoint')
+ await assert.rejects(upload(api,path,file,{signal:controller.signal,checkpoint:async()=>{
+   if(calls.some(([op])=>op==='write'))controller.abort()
+ }}),{name:'AbortError'})
+ assert.equal(calls.filter(([op])=>op==='write').length,1)
+ await assert.rejects(fs.stat(dir+path),{code:'ENOENT'})
+ await upload(api,path,file)
+ assert.equal((await fs.stat(dir+path)).size,file.size)
+ assert.equal(calls.filter(([op])=>op==='write').length,2)
+})
+
+test('large uploads grow to bounded 4 MiB blocks, preserving content',async t=>{
+  const {dir,api}=await mock(t)
+  const path='/project/large.bin',payload=new Uint8Array(8*block+451)
+  for(let i=0;i<payload.length;i+=41323)payload[i]=i%253
+  const chunks=[]
+  await upload(async(op,args)=>{
+    if(op==='write')chunks.push(Buffer.from(args.data,'base64').byteLength)
+    return api(op,args)
+  },path,new File([payload],'large.bin'))
+  assert.equal(chunks[0],block)
+  assert.ok(chunks.every(n=>n<=4*block))
+  assert.deepEqual(await fs.readFile(dir+path),Buffer.from(payload))
+})

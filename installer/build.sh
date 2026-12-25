@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Vela 0.4.9 per-user Windows installer. Compile the Vela app and web bundle first.
+# Vela 0.5.10 per-user Windows installer. Compile the Vela app and web bundle first.
 set -eu
 cd "$(dirname -- "$0")"
 for f in ../assets/vela.ico ../dist/Vela.exe ../dist/NOTICE.txt panel.bmp; do
@@ -30,4 +30,4 @@ else
   MAKENSIS="$cache/usr/bin/makensis"
 fi
 "$MAKENSIS" -WX -V3 -INPUTCHARSET UTF8 Vela.nsi
-python3 verify.py ../../out/Vela-Setup-0.4.9-x64.exe
+python3 verify.py ../../out/Vela-Setup-0.5.10-x64.exe

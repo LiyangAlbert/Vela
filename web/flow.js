@@ -1,5 +1,6 @@
 // Vela • SSH workflows. The only dependency is api('exec', {cmd, timeout}).
 // Keep all user data in shell positional parameters, separate from scripts.
+import {gpuScript, decodeGpuProcesses} from './gpu-processes.js'
 const utf8 = new TextEncoder()
 const decoder = new TextDecoder()
 function quote(value) {
@@ -129,6 +130,12 @@ field ok yes`)
   return {host:v.host || '', os:v.os || '', cpu:numeric(v.cpu), cores:numeric(v.cores), mem:mem ?? null,
     memTotal:memTotal ?? null, disk:numeric(v.disk), gpus, python:v.python || '', executable:v.executable || '',
     git:v.git || '', branch:v.branch || '', commit:v.commit || '', project:v.project === 'yes'}
+}
+
+// Only requested while viewing the monitor. Keep process paths out of probe(),
+// its historical samples, and project handoff data.
+export async function gpuProcesses(api, root) {
+  return decodeGpuProcesses(await remote(api, root, limitFunction + gpuScript, [], 8))
 }
 
 const externalInventory=limitFunction + validatePrefix + `
